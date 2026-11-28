@@ -17,8 +17,6 @@ This file provides guidance to Claude Code (claude.ai/code) across all sessions 
 - One file until we need two
 - Use defaults until justified
 - Known and fixable gets fixed
-- Fix bugs at the root: grep every caller first, then fix the shared code once
-- New non-trivial logic leaves one small test
 - A stated preference ("I don't care about X") means remove X entirely—not a caveat or an accepted cost
 
 ## Tool defaults
