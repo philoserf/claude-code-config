@@ -18,7 +18,7 @@ paths:
   section at the bottom of the file — one place, never scattered inline — listing the cases
   where another skill, or no skill, fits better, and naming that skill where there is one. It
   exists to route the model, so a `disable-model-invocation: true` skill is exempt: the user
-  already picked it, and `which-skill` does the routing between those. A skill turned off in
+  already picked it. A skill turned off in
   `skillOverrides` still carries the section, so it routes correctly when turned back on.
   `skills/rex/SKILL.md` is exempt too: `rex skill setup` installs and owns it, so edits there
   would be overwritten. `tests/skill-sections.sh` enforces this across `skills/` and

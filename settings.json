@@ -24,10 +24,6 @@
     "defaultMode": "auto"
   },
   "model": "opus",
-  "skillOverrides": {
-    "diagnosing-bugs": "off",
-    "wizard": "off"
-  },
   "hooks": {
     "PostToolUse": [
       {
