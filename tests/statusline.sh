@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2015  # ok() always returns 0, so `cond && ok || bad` is if-then-else here
+# shellcheck disable=SC2016  # the cost cases expect literal dollar amounts like '$0.50'
 # Fixture tests for statusline-command.sh's git-status symbols.
 #
 # The script's header says it mirrors ~/.config/starship.toml, so the expectations
@@ -256,6 +257,33 @@ cache_case "warm with a miss" \
   "✗2 model switch"
 cache_case "caching not yet observed" \
   '{"caching_observed":false,"hit_ratio":null,"warm":false,"misses":0}' ""
+
+echo
+echo "statusline: cost"
+
+# The cost segment keeps per-session state under $HOME, so point HOME at the
+# throwaway directory. Cases run in order: each prompt's baseline is the total
+# the run before it saw.
+cost_of() { # $1 = prompt_id or empty, $2 = total_cost_usd
+  local ids='"session_id":"test-session",'
+  [ -n "$1" ] && ids="$ids\"prompt_id\":\"$1\","
+  printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":""},%s"cost":{"total_cost_usd":%s}}' "$WORK" "$ids" "$2" \
+    | HOME="$WORK" bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f2- | sed 's/ *$//'
+}
+cost_case() { # name  prompt_id  total  expected
+  local got; got="$(cost_of "$2" "$3")"
+  [ "$got" = "$4" ] && ok "$1 renders '$4'" || bad "$1 renders '$4'" "got '$got'"
+}
+
+cost_case "first prompt counts from zero" p1 0.5 '$0.50/$0.50'
+cost_case "same prompt keeps its baseline" p1 1.25 '$1.25/$1.25'
+cost_case "next prompt starts from the last total" p2 1.4 '$0.15/$1.40'
+cost_case "next prompt accumulates" p2 2 '$0.75/$2.00'
+cost_case "new prompt before any spend" p3 2 '$0.00/$2.00'
+cost_case "no prompt_id shows the session only" "" 3.1 '$3.10'
+got="$(printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":""}}' "$WORK" \
+  | HOME="$WORK" bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f2- | sed 's/ *$//')"
+[ -z "$got" ] && ok "no cost renders nothing" || bad "no cost renders nothing" "got '$got'"
 
 echo
 echo "$PASS passed, $FAIL failed"

@@ -5,7 +5,8 @@
 # git status (compact symbols, red) + prompt cache only when cold, degraded, or
 # missed + context used
 # (dim, yellow at 50%, red at 80%) + rate limits from 50% used (yellow, red at
-# 80%) + model display name without its parenthetical
+# 80%) + cost of this prompt and the session (dim) + model display name without
+# its parenthetical
 
 input=$(cat)
 # `//` only falls through on null/false, and `jq -r` prints a missing key as the
@@ -208,6 +209,42 @@ if [ -n "$limits" ]; then
   done <<EOF
 $limits
 EOF
+fi
+
+# --- Cost: this prompt, then the session (dim) ------------------------------
+# Every cost field is session-wide, so the prompt's share is derived. Each run
+# saves the total it saw; when prompt_id changes, the last total from the prompt
+# before becomes this prompt's baseline. The session total resets on /clear,
+# which starts a new session_id and so a new state file.
+cost=$(printf '%s' "$input" | jq -r '
+  select(.cost.total_cost_usd != null)
+  | [ .cost.total_cost_usd, (.session_id // ""), (.prompt_id // "") ] | @tsv')
+
+if [ -n "$cost" ]; then
+  IFS="$tab" read -r total sid pid <<EOF
+$cost
+EOF
+  label=$(awk -v t="$total" 'BEGIN { printf "$%.2f", t }')
+  if [ -n "$sid" ] && [ -n "$pid" ]; then
+    state_dir="$HOME/.claude/cache/statusline-cost"
+    mkdir -p "$state_dir"
+    state="$state_dir/$sid"
+    # The file holds one row: prompt_id, baseline, last total seen.
+    seen_pid="" base="" last=""
+    [ -f "$state" ] && IFS="$tab" read -r seen_pid base last <"$state"
+    if [ "$pid" != "$seen_pid" ]; then
+      seen_pid=$pid
+      base=${last:-0}
+    fi
+    printf '%s\t%s\t%s\n' "$seen_pid" "$base" "$total" >"$state"
+    label=$(awk -v t="$total" -v b="$base" 'BEGIN {
+      p = t - b; if (p < 0) p = 0
+      printf "$%.2f/$%.2f", p, t
+    }')
+    # One file per session; drop sessions untouched for a week.
+    find "$state_dir" -type f -mtime +7 -delete 2>/dev/null
+  fi
+  line="$line $(printf '\033[2m%s\033[0m' "$label")"
 fi
 
 # The window size now sits in the context segment, so drop the model's
