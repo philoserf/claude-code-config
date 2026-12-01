@@ -37,7 +37,7 @@ Before editing, read the full piece and identify its register. The piece's voice
 
 Flag issues inline with [brackets] immediately after problematic text. Provide suggested fix after each flag. Preserve author's voice.
 
-**Bracket flag types:** `[wordy]`, `[passive]`, `[cliché]`, `[reader-trigger]`, `[dead metaphor]`, `[vague]`, `[nominalization]`, `[hedge]`, `[prep pile-up]`, `[cut: reason]`, `[use: replacement]`
+**Bracket flag types:** `[wordy]`, `[passive]`, `[cliché]`, `[reader-trigger]`, `[dead metaphor]`, `[vague]`, `[nominalization]`, `[hedge]`, `[prep pile-up]`, `[inconsistent]`, `[cut: reason]`, `[use: replacement]`
 
 ```text
 Original: I was literally dying of embarrassment as I made my way through the doorway.
@@ -114,6 +114,10 @@ A nominalization turns a verb or adjective into a noun, usually weakening the se
 
 **Keep when:** The noun form is standard in the register (e.g., "investigation" in analytical writing) or when the noun is the true subject.
 
+### Consistency
+
+Read the whole piece for drift before flagging single sentences. Each concept keeps one name, each recurring subject one grammatical number ("petty men" or "the petty man," not both after the opening), and each stretch of argument one tense or mood. Flag each drift with `[inconsistent]`, name the form to keep, and list every site that changes.
+
 ### Clichés
 
 See [cliches.md](references/cliches.md) for the full list. When flagging, suggest a concrete replacement or recommend cutting entirely.
@@ -164,6 +168,7 @@ After editing, verify:
 4. **No over-editing** — If more than ~40% of sentences are flagged, reconsider: is the piece genuinely problematic, or are you imposing preferences?
 5. **Endings land** — Read the final paragraph. Does it end with weight, or trail off?
 6. **Reader triggers checked** — reader-triggers.md patterns reviewed regardless of register (see [Reader Triggers](#reader-triggers))
+7. **Seams checked** — after edits are applied to the file, reread each edited paragraph beside its untouched neighbors: tense, names, antecedents, and grammatical number still agree, and no sentence a cut left behind is stranded
 
 ### Reference Files
 

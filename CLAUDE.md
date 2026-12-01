@@ -26,6 +26,7 @@ This file provides guidance to Claude Code (claude.ai/code) across all sessions 
 - MCP connectors: the desired enabled and disabled state, and how to count usage on both Macs before acting on an "unused" finding, are in `references/connector-audits.md`. Read it before touching a connector or acting on a `/doctor` finding.
 - Commands on the other Mac go through Rex, not `ssh`: `rex -S sextant` or `rex -S almanac`, in a tab in that Mac's `agent-work` session (find its ID with `rex -S <host> ls`), so the work stays visible in its app. Close each tab you open there once you've read its output (`rex window close`), leaving the session's starting shell. The host labels point at the `-rex` tailnet nodes; run `rex __internal skill` for the guide.
 - Browser automation: prefer the `safari` MCP (Safari's built-in `/usr/bin/safaridriver --mcp`, since Safari 27.2) over `claude-in-chrome` for navigating, screenshotting, or inspecting web pages. It drives the everyday Safari, so its automation windows sit beside normal browsing. Note it cannot emulate `prefers-color-scheme`. If it fails with a "remote automation" error, Safari needs Settings → Developer → Allow remote automation, then an MCP reconnect (`/mcp`).
+- Reference sites behind Cloudflare (rae.es, etymonline.com, merriam-webster.com, oed.com) answer WebFetch and curl with 403; read them through the `safari` MCP from the start, and say so in a fact-check subagent's brief.
 
 ## Devices
 
