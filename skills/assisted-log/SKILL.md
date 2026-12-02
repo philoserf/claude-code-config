@@ -1,13 +1,13 @@
 ---
 name: assisted-log
-description: "Writes a concise summary of this session's work into today's daily journal under ### Assisted. Use only when the user asks to log the session, summarize it for the daily note, or invokes /assisted-log. Never offer it."
+description: "Writes a concise summary of the period's assisted work, from this session and the day's git logs, into today's daily journal under ### Assisted. Use only when the user asks to log the session, summarize it for the daily note, or invokes /assisted-log. Never offer it."
 argument-hint: "[morning | afternoon | evening] - which part of the day; defaults to the current time"
 allowed-tools: ["Bash", "Read", "Edit"]
 ---
 
 # Assisted log
 
-Summarize what this session did with Claude into today's daily journal, as one paragraph under `### Assisted`. The user writes their own log under `## Notes`. This section is the record of the assisted work beside it, in the same terse register.
+Summarize what was done with Claude in this period—this session and any other—into today's daily journal, as one paragraph under `### Assisted`. The user writes their own log under `## Notes`. This section is the record of the assisted work beside it, in the same terse register.
 
 Run only when asked. Never offer it at a stopping point ([[feedback-colog-work-to-daily-note]]).
 
@@ -17,7 +17,7 @@ Run only when asked. Never offer it at a stopping point ([[feedback-colog-work-t
 
 2. **Get the note.** Run `obsidian vault=notes periodic-notes:create date=YYYY-MM-DD` and use the path it prints. Never create a journal any other way. If the command prints `error:` or Obsidian is not running, stop and report it.
 
-3. **Draft the paragraph** from this session's actual record: tool results, commits, PRs, files written. One paragraph starting with `<period>: `, **25–60 words however long the session**. Write one short clause per outcome, joined by semicolons:
+3. **Draft the paragraph** from the period's actual record: this session's tool results, plus the commits since the period began in every repo touched today (`git -C <repo> log --since`; `dot log` for dotfiles), PRs, and files written. Other sessions' work counts. If this session did nothing, the logs are the record; never decline for that reason. One paragraph starting with `<period>: `, **25–60 words however long the session**. Write one short clause per outcome, joined by semicolons:
    - Name what shipped or changed, with its identifier: release, issue or PR number, short SHA, note title (plain, no wikilinks or paths).
    - Add a count only when it is the point ("moved 48").
 

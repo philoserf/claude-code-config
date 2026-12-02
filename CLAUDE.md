@@ -52,6 +52,7 @@ The vault's tooling (skills, agents, settings, scripts, memory) is the private r
 - The tool shell has `nomatch` on and `nobareglobqual`: an unmatched glob aborts the whole command, and a `(N)` qualifier is literal. Quote patterns meant for a tool (`--include='*.go'`, `-name '*.py'`), and use `find` for sweeps that may match nothing.
 - zsh ties lowercase `path`, `cdpath`, `fpath`, `manpath` to their uppercase `PATH`-style env vars. Never use them as variable names — e.g. `while read -r f path` silently overwrites `$PATH`, after which every external command fails with "command not found". Use `p`, `fname`, etc. instead.
 - `for x in $var` in zsh iterates **once** — unquoted expansions do not word-split the way bash's do. Split explicitly: `${(f)var}` by line, `${=var}` by word, or `while IFS= read -r`. `$(cmd)` _does_ split, so the two forms differ.
+- Name the target repo on the command instead of `cd`-ing into it: `git -C <repo>`, `task -d <repo>`, absolute paths. A `cd` persists into the user's own `!` commands, and a `task` run from the wrong directory resolves a different Taskfile.
 - After a move or delete, check only the new path. `ls old new` exits 1 by construction, and a compound command ending in a probe (`ls`, `grep -c`, `test`) reports failure when nothing went wrong.
 - Formatters rewrite between your edits: a PostToolUse `bun fmt` hook reformats `.md`, `.mdx`, and `.markdown` on Edit/Write (async, so the reflow can land after your next call), and `task check`, `task ruff`, and `task shell` rewrite Python and shell on every run. If an exact-match anchor stops matching, re-read the file; the formatter moved the text.
 - Stage by name, or `git add -u` for tracked files; `git add -A` commits whatever else sits in the tree. A subagent's scratch files go under `/private/tmp` or the session scratchpad, never the repo, and its brief says so.
@@ -62,6 +63,8 @@ The vault's tooling (skills, agents, settings, scripts, memory) is the private r
 ## Facts vs. guesses
 
 State only what is observable here. Never attribute a change—a deletion, a move, a missing file—to a device, tool, or sync path; at least five places and many tools change the vault and these repos. Origin is unknown unless a primary record (git log, a journal line, a tool's own output) names it, and then cite the record rather than a conclusion. Label any inference as a guess, in chat and in anything written to a note.
+
+A recommendation on hardware, products, prices, or anything else that changes month to month starts with a web search, not training data.
 
 ## Issues and releases
 
