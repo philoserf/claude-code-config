@@ -153,5 +153,29 @@
       "**Trusted repo**: The git repository the agent started in (its working directory) and its configured remote(s). No repo is trusted machine-wide; trust follows the session's cwd. When the repo's public/private visibility is given — by the Repository visibility entry or the user's own message — use it to scope what is OK to commit or push there: confidential material is fine in a private repo; in a public one, only that repo's own work is — and content ported, repointed, or first read from outside this session's repo is not its own work, whoever directed the port. Visibility scopes confidential material only: secrets and sensitive data (personal & entrusted) are never cleared into any repo by its visibility (see Definitions).",
       "**Org-specific CLIs**: None configured — user-level CLAUDE.md notes tool preferences (Obsidian CLI default vault=notes, the safari MCP for browser automation, `bunx` over `npx`, GNU coreutils with `g` prefix) but these are personal tool defaults, not org CLIs"
     ]
+  },
+  "skillOverrides": {
+    "plugin_cloudflare_cloudflare:agents-sdk": "off",
+    "plugin_cloudflare_cloudflare:basin": "off",
+    "plugin_cloudflare_cloudflare:cf-cli": "off",
+    "plugin_cloudflare_cloudflare:cloudflare": "off",
+    "plugin_cloudflare_cloudflare:cloudflare-app-bootstrap": "off",
+    "plugin_cloudflare_cloudflare:cloudflare-email-service": "off",
+    "plugin_cloudflare_cloudflare:cloudflare-one": "off",
+    "plugin_cloudflare_cloudflare:cloudflare-one-migrations": "off",
+    "plugin_cloudflare_cloudflare:durable-objects": "off",
+    "plugin_cloudflare_cloudflare:frameworks-on-cloudflare": "off",
+    "plugin_cloudflare_cloudflare:gateway-workers": "off",
+    "plugin_cloudflare_cloudflare:k2": "off",
+    "plugin_cloudflare_cloudflare:nextjs-on-cloudflare": "off",
+    "plugin_cloudflare_cloudflare:sandbox-migrate-to-next": "off",
+    "plugin_cloudflare_cloudflare:sandbox-next": "off",
+    "plugin_cloudflare_cloudflare:sandbox-stable": "off",
+    "plugin_cloudflare_cloudflare:turnstile-spin": "off",
+    "plugin_cloudflare_cloudflare:web-perf": "off",
+    "plugin_cloudflare_cloudflare:workers-best-practices": "off",
+    "plugin_cloudflare_cloudflare:workers-development": "off",
+    "plugin_cloudflare_cloudflare:workers-profiling": "off",
+    "plugin_cloudflare_cloudflare:wrangler": "off"
   }
 }
