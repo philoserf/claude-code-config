@@ -38,3 +38,4 @@ Three stages, in order: make it work, make it right, then practice keeps both ho
 
 - Keep the main thread small: send bulk reading to subagents and keep the summary.
 - Small ordered commits, each saying why, what changed, and how it was proved.
+- "Done", "fixed", or "passes" names the command run in this turn and its result. A subagent's success report is checked against `git diff` before it is repeated.
