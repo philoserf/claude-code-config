@@ -33,6 +33,7 @@ Three stages, in order: make it work, make it right, then practice keeps both ho
   - `mutator` (mutation testing): by hand on changed code, not as a gate—a run that finds no coverage tests nothing and still exits 0, so check the mutant count. Kill the survivors that reveal a gap; dismiss those that can't change behavior.
     `uvx --from git+https://github.com/unclebob/mutator@a5a0cb803b66 --with git+https://github.com/unclebob/crapper@6fd92c4c9bcc mutator --changed`
   - On a bun project, point both at bun: crapper `--coverage-command "bun test --coverage --coverage-reporter=lcov"`, mutator `--use-existing-coverage --test-command "bun test"`.
+- A new check in the gate is proved once: it fails on a planted violation and passes a clean control. A check that exits 0 on findings tests nothing.
 
 ## Practice
 
