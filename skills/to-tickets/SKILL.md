@@ -67,7 +67,7 @@ Do NOT close or modify any parent issue.
 
 ## Parent
 
-A reference to the parent issue on the tracker (if the source was an existing issue, otherwise omit this section).
+The parent issue's title and number, like `Spec title #12` (if the source was an existing issue, otherwise omit this section).
 
 ## What to build
 
