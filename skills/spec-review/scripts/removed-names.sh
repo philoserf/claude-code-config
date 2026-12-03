@@ -4,7 +4,8 @@
 # The mechanical half of "a removal is swept by its vocabulary": every name the diff
 # since <fixed-point> stopped declaring, and every place the tree still mentions it.
 #
-# A name is one declared on a removed line of `git diff <fixed-point>...HEAD`:
+# A name is one declared on a removed line of `git diff --merge-base <fixed-point>`
+# (the merge-base against the working tree, so uncommitted removals count):
 #   Go   func, method, type, const, var, an exported struct field or const-block member
 #   TS   function, const, let, class, interface, type
 #   CLI  a flag declared with set.Bool/String/Int/Var("name", ...) or quoted "--name",
@@ -28,7 +29,7 @@ if [ -z "$fp" ]; then
 fi
 git rev-parse --verify --quiet "$fp" >/dev/null || { echo "removed-names.sh: no such ref: $fp" >&2; exit 2; }
 
-removed=$(git diff "$fp"...HEAD -- . ':(exclude)**/testdata/**' | grep -E '^-[^-]' | cut -c2-)
+removed=$(git diff --merge-base "$fp" -- . ':(exclude)**/testdata/**' | grep -E '^-[^-]' | cut -c2-)
 
 names=$(
   {

@@ -18,7 +18,7 @@ Issue-tracker operations and labels are in `~/.claude/references/github-tracker.
 
 Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
 
-Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
+Capture the diff command once: `git diff --merge-base <fixed-point>`. It compares the merge-base with the working tree, so uncommitted work is reviewed too. Untracked files are not in it: list them with `git ls-files --others --exclude-standard` and hand them to the sub-agents as new files. Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
 Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
 
@@ -59,7 +59,7 @@ Each smell reads _what it is_ → _how to fix_; match it against the diff:
 
 ### 4. Spawn the sub-agents
 
-Size the diff first: `git diff --numstat <fixed-point>...HEAD -- . ':(exclude)**/testdata/**'`, summing added and removed lines.
+Size the diff first: `git diff --merge-base --numstat <fixed-point> -- . ':(exclude)**/testdata/**'`, summing added and removed lines, plus the line count of each untracked file.
 
 - **Under 60 lines**: spawn **one** sub-agent with both prompts below, reporting under separate `## Standards` and `## Spec` headings. A one-file diff does not repay two contexts, and the headings keep the axes apart.
 - **60 lines or more**: issue both sub-agent calls together, in the foreground.
