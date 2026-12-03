@@ -1,7 +1,7 @@
 ---
 name: assisted-log
 description: "Writes a concise summary of the period's assisted work, from this session and the day's git logs, into today's daily journal under ### Assisted. Use only when the user asks to log the session, summarize it for the daily note, or invokes /assisted-log. Never offer it."
-argument-hint: "[morning | afternoon | evening] - which part of the day; defaults to the current time"
+argument-hint: "[morning | evening] - which part of the day; defaults to the current time"
 allowed-tools: ["Bash", "Read", "Edit"]
 ---
 
@@ -13,7 +13,7 @@ Run only when asked. Never offer it at a stopping point ([[feedback-colog-work-t
 
 ## Steps
 
-1. **Check the date and time.** Run `date '+%F %H'`. The note is `journals/YYYY-MM-DD.md`. The period is the argument if given; otherwise it is when most of the session's work happened, not when the log runs—before 12 is `morning`, 12–17 is `afternoon`, and after that is `evening`. A morning session logged at 12:05 is still `morning`. The journal day runs until Mark sleeps and wakes, not until midnight: work after midnight before he has slept goes in the previous day's note as `evening`. If it is the small hours and you can't tell, ask.
+1. **Check the date and time.** Run `date '+%F %H'`. The note is `journals/YYYY-MM-DD.md`. The period is the argument if given; otherwise it is when most of the session's work happened, not when the log runs—before 12 is `morning`, and 12 on is `evening`. A morning session logged at 12:05 is still `morning`. The journal day runs until Mark sleeps and wakes, not until midnight: work after midnight before he has slept goes in the previous day's note as `evening`. If it is the small hours and you can't tell, ask.
 
 2. **Get the note.** Run `obsidian vault=notes periodic-notes:create date=YYYY-MM-DD` and use the path it prints. Never create a journal any other way. If the command prints `error:` or Obsidian is not running, stop and report it.
 
