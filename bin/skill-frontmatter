@@ -1,0 +1,52 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml"]
+# ///
+# Parses the YAML frontmatter of every SKILL.md under the given roots, or under
+# ~/.claude/skills and ~/notes/.claude/skills when none are given. Exits 1 if any
+# file has no closed frontmatter, invalid YAML, a non-string `description`, or a
+# `name` that is not a string or does not match its folder. A missing `name` is
+# fine: Claude Code uses the folder name.
+#
+# Stands in for `claude plugin validate`, which passes some invalid YAML, such as
+# an unclosed `[` (anthropics/claude-code#100078, still open on 2.1.336).
+import sys
+from pathlib import Path
+
+import yaml
+
+roots = sys.argv[1:] or [Path.home() / ".claude/skills", Path.home() / "notes/.claude/skills"]
+files = sorted({p.resolve(): p for r in roots for p in Path(r).rglob("SKILL.md")}.values())
+
+bad = 0
+for p in files:
+    lines = p.read_text().split("\n")
+    problems = []
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    if lines[0].strip() != "---":
+        problems.append("no frontmatter")
+    elif end is None:
+        problems.append("frontmatter never closed")
+    else:
+        try:
+            data = yaml.safe_load("\n".join(lines[1:end]))
+        except yaml.YAMLError as e:
+            problems.append(f"invalid YAML: {e}")
+        else:
+            if not isinstance(data, dict):
+                problems.append(f"frontmatter is not a mapping ({type(data).__name__})")
+            else:
+                desc = data.get("description")
+                if not isinstance(desc, str) or not desc.strip():
+                    problems.append(f"description missing or not a string ({desc!r:.60})")
+                if "name" in data and data["name"] != p.parent.name:
+                    problems.append(f"name {data['name']!r} does not match folder {p.parent.name!r}")
+    if problems:
+        bad += 1
+        print(p)
+        for m in problems:
+            print(f"  {m}")
+
+print(f"{len(files)} skills, {bad} with problems")
+sys.exit(1 if bad else 0)
