@@ -167,10 +167,13 @@ EOF
 fi
 
 # --- Context window: share used and window size, colored as it fills -------
+# Computed against the full window: since v2.1.336 used_percentage counts
+# against the smaller auto-compact window, which "of <size>" would misstate.
+# total_input_tokens is 0 before the first response, so that shows nothing.
 ctx=$(printf '%s' "$input" | jq -r '
   .context_window // empty
-  | select(.used_percentage != null)
-  | [ (.used_percentage | floor), (.context_window_size // 0) ] | @tsv')
+  | select((.total_input_tokens // 0) > 0 and (.context_window_size // 0) > 0)
+  | [ (.total_input_tokens * 100 / .context_window_size | floor), .context_window_size ] | @tsv')
 
 if [ -n "$ctx" ]; then
   IFS="$tab" read -r used size <<EOF

@@ -175,21 +175,25 @@ tail_of() { # $1 = JSON payload
 color_of() { # $1 = JSON payload
   printf '%s' "$1" | bash "$SL" | grep -o '\[[0-9;]*m[0-9.]*% of' | sed 's/\[\([0-9;]*\)m.*/\1/'
 }
-ctx() { # $1 = used_percentage, $2 = context_window_size
-  printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":"Opus 5.5 (1M context)"},"context_window":{"used_percentage":%s,"context_window_size":%s}}' "$WORK" "$1" "$2"
+# used_percentage is fixed at 99 (the auto-compact window's share) to show that
+# the label ignores it and computes the full-window share from the tokens.
+ctx() { # $1 = total_input_tokens, $2 = context_window_size
+  printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":"Opus 5.5 (1M context)"},"context_window":{"total_input_tokens":%s,"used_percentage":99,"context_window_size":%s}}' "$WORK" "$1" "$2"
 }
 
-want="22% of 1M  Opus 5.5"; got="$(tail_of "$(ctx 22 1000000)")"
+want="22% of 1M  Opus 5.5"; got="$(tail_of "$(ctx 220000 1000000)")"
 [ "$got" = "$want" ] && ok "renders '$want'" || bad "renders '$want'" "got '$got'"
-want="7% of 200k  Opus 5.5"; got="$(tail_of "$(ctx 7 200000)")"
+want="7% of 200k  Opus 5.5"; got="$(tail_of "$(ctx 14000 200000)")"
 [ "$got" = "$want" ] && ok "renders '$want'" || bad "renders '$want'" "got '$got'"
-want="41% of 1M  Opus 5.5"; got="$(tail_of "$(ctx 41.8 1000000)")"
+want="41% of 1M  Opus 5.5"; got="$(tail_of "$(ctx 418000 1000000)")"
 [ "$got" = "$want" ] && ok "floors a fractional percentage" || bad "floors a fractional percentage" "got '$got'"
+want="Opus 5.5"; got="$(tail_of "$(ctx 0 1000000)" | sed 's/^ *//')"
+[ "$got" = "$want" ] && ok "zero tokens renders no segment" || bad "zero tokens renders no segment" "got '$got'"
 
 for c in "49 2" "50 33" "79 33" "80 31"; do
   # shellcheck disable=SC2086  # splitting "49 2" into two arguments is the point
   set -- $c
-  got="$(color_of "$(ctx "$1" 1000000)")"
+  got="$(color_of "$(ctx "$(( $1 * 10000 ))" 1000000)")"
   [ "$got" = "$2" ] && ok "$1% is color $2" || bad "$1% is color $2" "got '$got'"
 done
 
