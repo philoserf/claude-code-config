@@ -22,7 +22,7 @@ If `evals/` exists, read it and extend it rather than starting over. Done when e
 
 ## Step 2: Build the fixture
 
-A **fixture** is a throwaway copy of what the skill reads, with **planted** items whose right answer you decide in advance and record in `evals/ground-truth.json`. Plant from the skill's own rules: a duplicate, a dead link, an item it must skip, a judgment case with exactly one defensible answer. Before calling an answer right, check it against the real archive or vault; a planted answer the user's own files contradict is a bug in the key.
+A **fixture** is a throwaway copy of what the skill reads, with **planted** items whose right answer you decide in advance and record in `evals/ground-truth.json`. Plant from the skill's own rules: a duplicate, a dead link, an item it must skip, a judgment case with exactly one defensible answer. Before calling an answer right, check it against the real archive or vault; a planted answer the user's own files contradict is a bug in the key. Then list every other **route** to that answer the environment offers (a stored copy, a second binary, a source clone, a cache) and close each one or plant around it; a run that takes an open route is right, and the key is wrong.
 
 `evals/make_fixture.*` rebuilds the fixture and writes a hash of every file before the runs. The real landing zones, vault, and repos are never a fixture: runs read real reference material (filing guides, indexes, `/Applications`) and touch only the copy.
 
@@ -34,17 +34,24 @@ One background subagent per run, all launched in one message. Configs: `with_ski
 
 Brief each run with:
 
-- the skill path to follow; for `without_skill`, the same task in plain words, and a fence: the run stays out of every `skills/` folder, since a baseline working in the skill's own project can find the skill and read it;
+- the skill path to follow; for `without_skill`, the same task in plain words, and a fence: the run stays out of every `.claude` folder and uses no skill, since a baseline working in the skill's own project can find the skill and read it;
 - the user's message;
 - a **test substitution** mapping each real location the skill names to its fixture path, and naming what stays real;
 - the **read-only** limit: nothing moved, renamed, trashed, committed, or edited; stop where the skill asks for approval;
 - where to save: `<scratch>/<skill>-eval/iteration-N/<eval-id>/<config>/run-K/response.md`, then return the same text.
 
-When a run finishes, write its `total_tokens` and `duration_ms` from the task notification to `timing.json` beside `response.md`. They appear only there.
 
 ## Step 4: Grade
 
-`evals/grade.py` (a PEP 723 script) reads every `run-*/response.md` under the iteration and writes `grading.json` beside it: `{"expectations": [{"text", "passed", "evidence", "kind"}], "summary": {…}}`. Each check is tagged with one **kind**:
+When every run has reported, match runs to their transcripts:
+
+```bash
+uv run --script ~/.claude/skills/skill-eval/scripts/collect.py <iteration-dir>
+```
+
+It writes each run's `timing.json` and fails any `without_skill` run that reached into a `.claude` folder or used the Skill tool. Rerun a breached baseline; its score measures the skill, not the model without it.
+
+`evals/grade.py` (a PEP 723 script) holds the skill's checks and hands them to `scripts/evalkit.py`'s `grade_all`, which reads every `run-*/response.md` under the iteration and writes `grading.json` beside it. `evalkit.py`'s docstring shows the three lines a grader ends with. Each check is tagged with one **kind**:
 
 - `judgment`: a decision checked against the planted answer (destination, placement, routing, skip).
 - `format`: the shape the skill prescribes (columns, tags, counts, the approval prompt).

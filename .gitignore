@@ -59,3 +59,4 @@ daemon.log
 daemon.status.json
 gh-pr-status-cache.json
 node_modules/
+__pycache__/
