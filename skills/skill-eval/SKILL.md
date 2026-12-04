@@ -34,7 +34,7 @@ One background subagent per run, all launched in one message. Configs: `with_ski
 
 Brief each run with:
 
-- the skill path to follow (omit it for `without_skill`, and give the same task in plain words);
+- the skill path to follow; for `without_skill`, the same task in plain words, and a fence: the run stays out of every `skills/` folder, since a baseline working in the skill's own project can find the skill and read it;
 - the user's message;
 - a **test substitution** mapping each real location the skill names to its fixture path, and naming what stays real;
 - the **read-only** limit: nothing moved, renamed, trashed, committed, or edited; stop where the skill asks for approval;
