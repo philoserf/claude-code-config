@@ -20,6 +20,7 @@ Run only when asked. Never offer it at a stopping point ([[feedback-colog-work-t
 3. **Draft the paragraph** from the period's actual record: this session's tool results, plus the commits since the period began in every repo touched today (`git -C <repo> log --since`; `dot log` for dotfiles), PRs, and files written. Other sessions' work counts. If this session did nothing, the logs are the record; never decline for that reason. One paragraph starting with `<period>: `, **25–60 words however long the session**. Write one short clause per outcome, joined by semicolons:
    - Name what shipped or changed, with its identifier: release, issue or PR number, short SHA, note title (plain, no wikilinks or paths).
    - Add a count only when it is the point ("moved 48").
+   - When one outcome came out of another, join them in one clause that names the source ("Essay Architecture overview noted, and its patterns adapted into the editor skill"); listed apart, they read as unrelated.
 
    Leave out how it was done, how it was checked, causes, and anything the identifier already says. If an outcome needs a sentence to explain, it is too much detail; drop to its name. Record only what was done, never what is left or next. No headings, bullets, checkboxes, or commentary on the work. American spelling, unspaced em dashes; label a guess as one.
 
