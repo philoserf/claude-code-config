@@ -103,9 +103,8 @@ QUAL='Blocked: `*(…)` is a zsh glob qualifier'
 
 # Rule 1 reads the session's starting directory from its transcript, the first
 # cwd it records. A drifted call has a cwd that differs from it.
-transcript() { # file start-cwd [extra-jsonl-line]
-  { printf '{"type":"mode","mode":"normal"}\n{"type":"user","cwd":"%s"}\n' "$2"
-    [ -n "${3:-}" ] && printf '%s\n' "$3"; } > "$1"
+transcript() { # file start-cwd
+  { printf '{"type":"mode","mode":"normal"}\n'; jq -nc --arg d "$2" '{type: "user", cwd: $d}'; } > "$1"
 }
 drift_payload() { # command cwd transcript
   jq -n --arg c "$1" --arg d "$2" --arg t "$3" \
@@ -121,14 +120,20 @@ drift() { # expect(blocks|passes) command cwd transcript
   fi
 }
 T1="$TMP/t1.jsonl"; transcript "$T1" /Users/markayers/notes
-T2="$TMP/t2.jsonl"; transcript "$T2" /Users/markayers/notes '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"EnterWorktree","input":{}}]}}'
+T2="$TMP/t2.jsonl"; transcript "$T2" '/tmp/my "q" dir'
+# A linked worktree, as EnterWorktree or a worktree subagent makes one.
+git init -q -b main "$TMP/wtrepo" && git -C "$TMP/wtrepo" -c user.name=t -c user.email=t@e commit -q --allow-empty -m i &&
+  git -C "$TMP/wtrepo" worktree add -q "$TMP/wtrepo-wt" -b wt 2>/dev/null
+T3="$TMP/t3.jsonl"; transcript "$T3" "$TMP/wtrepo"
 # This session, 2026-12-07 on sextant: a `cd` into the skills folder persisted, and
 # the next call (the journal read) ran there; so did one into inbox/.
 drift blocks "ls journals/; for d in 07 06 05; do cat journals/2026-12-\$d.md; done" /Users/markayers/.local/share/notes-tooling/claude/skills "$T1"
 drift blocks 'wc -w inbox/*.md' /Users/markayers/notes/inbox "$T1"
 drift passes 'cd /Users/markayers/notes; wc -w inbox/*.md' /Users/markayers/notes/inbox "$T1"
 drift passes 'ls journals/' /Users/markayers/notes "$T1"
-drift passes 'git status' /Users/markayers/notes/.claude/worktrees/x "$T2"
+drift passes 'git status' "$TMP/wtrepo-wt" "$T3"
+drift blocks 'git status' "$TMP/wtrepo/sub" "$T3"
+drift passes 'ls' '/tmp/my "q" dir' "$T2"
 drift passes 'ls' /tmp "$TMP/missing.jsonl"
 passes $HOOK '(cd ~/.claude && git status)'
 
@@ -140,6 +145,18 @@ passes $HOOK 'echo $(( 2*(3+4) ))'
 passes $HOOK "grep -E 'a*(b)' f"
 passes $HOOK "find . -name '*(1).md'"
 passes $HOOK 'ls ~/source/philoserf/*/'
+# From the PR #471 review: text that is not shell, and arithmetic without `$`.
+passes $HOOK "echo \"don't\" && grep 'a*(b)' f"
+passes $HOOK "git commit -m \"it's fixed\" && rg 'foo?(bar)' ."
+passes $HOOK '(( x = 2*(3+4) ))'
+passes $HOOK 'for ((i=0; i<n*(2); i++)); do :; done'
+passes $HOOK $'cat <<\\EOF > f.md\nDon\'t ls *(/)\nEOF\ngrep \'a*(b)\' f.md'
+passes $HOOK $'cat <<-EOF\n\tls *(/)\n\tEOF\nls'
+passes $HOOK 'ls # not *(/) a glob'
+blocks $HOOK 'echo $((1+1)) ; ls *(/) ; echo $((2))' "$QUAL"
+blocks $HOOK $'git commit -m "see <<EOF here"\nls *(/)' "$QUAL"
+blocks $HOOK $'echo $((1<<FOO))\nls *(/)' "$QUAL"
+blocks $HOOK $'jq . <<<"$x"\nls *(/)' "$QUAL"
 
 fails_open $HOOK 'not json'                         'unparsable payload'
 fails_open $HOOK '{}'                               'no command'
@@ -160,6 +177,12 @@ passes $HOOK 'pr-cycle merge 360'
 passes $HOOK "pr-cycle open x 'Title' body.md"
 passes $HOOK $'cat > b.md <<\'EOF\'\nThen pr-cycle reviewed it and pr-cycle ship ran.\nEOF\npr-cycle open x T b.md'
 passes $HOOK "git commit -m 'block pr-cycle reviewed chained with pr-cycle ship'"
+# From the PR #471 review: a search for the name is no assignment; a quoted <<EOF
+# must not hide the next line.
+passes $HOOK 'gh pr view 1 --json body | grep PR_CYCLE_GATED= ; pr-cycle merge 1'
+blocks $HOOK $'git commit -m "see <<EOF here"\nPR_CYCLE_GATED=1 pr-cycle merge 1' "$FLAG"
+blocks $HOOK 'A=1 PR_CYCLE_GATED=1 pr-cycle merge 1' "$FLAG"
+blocks $HOOK 'env PR_CYCLE_UNREVIEWED=why pr-cycle ship b T body.md' "$FLAG"
 passes $HOOK 'ls'
 fails_open $HOOK 'not json'                         'unparsable payload'
 

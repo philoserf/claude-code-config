@@ -8,19 +8,20 @@
 # documented sequence, and no shape of the command tells it from a review that
 # never ran. The auto-mode classifier judges that one.
 #
-# Words inside quotes and heredocs (a PR body, a commit message) are not commands
-# and never match. Exit 2 blocks the call and feeds stderr to the model. Fail-open:
-# missing jq or an unparsable payload lets the call through.
+# Only an assignment counts: one starting a command, after `export` or `env`, or
+# after another assignment. Words in quotes, heredocs and comments never match, nor
+# does a search for the name (`grep PR_CYCLE_GATED=`).
+#
+# Exit 2 blocks the call and feeds stderr to the model. Fail-open: missing jq or an
+# unparsable payload lets the call through.
 
 cmd=$(jq -r '.tool_input.command // empty' 2>/dev/null) || exit 0
 [ -z "$cmd" ] && exit 0
 case "$cmd" in *pr-cycle* | *PR_CYCLE_*) ;; *) exit 0 ;; esac
 
-# shellcheck source-path=SCRIPTDIR source=lib/shape.sh
-. "$(dirname "$0")/lib/shape.sh"
-shape=$(shell_shape "$cmd")
+shape=$(printf '%s\n' "$cmd" | awk -f "$(dirname "$0")/lib/shape.awk" 2>/dev/null) || exit 0
 
-if printf '%s' "$shape" | grep -qE '(^|[^[:alnum:]_])PR_CYCLE_(GATED|UNREVIEWED)='; then
+if printf '%s' "$shape" | grep -qE '(^|[;&|({]|(export|env)[[:space:]]|[[:alnum:]_]+=[^[:space:];&|]*[[:space:]])[[:space:]]*PR_CYCLE_(GATED|UNREVIEWED)='; then
   echo "Blocked: PR_CYCLE_GATED skips the gate and PR_CYCLE_UNREVIEWED skips the review. Neither is yours to set: run the gate and the review, or ask the user to run the command from their own shell." >&2
   exit 2
 fi
