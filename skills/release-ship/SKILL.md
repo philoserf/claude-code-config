@@ -32,7 +32,7 @@ step. A **decide** checkpoint stops the workflow on a call only the user can mak
 | `changelog`         | confirm | 3       | reviews the CHANGELOG entry before it is committed                       |
 | `plan-issue-gaps`   | confirm | 4       | hears which plan-issue items the prep leaves undone                      |
 | `unexpected-change` | decide  | 5       | decides about a staged path outside `expected_changes`, or untracked one |
-| `push-prep`         | confirm | 5       | approves pushing the prep branch and opening the PR                      |
+| `push-prep`         | confirm | 5       | hears each review finding's disposition, then approves pushing the prep  |
 | `merge-prep`        | confirm | 5       | reviews and merges the prep PR                                           |
 | `gate-blocked`      | decide  | 6       | decides what to do when the gate blocks the tag                          |
 | `tag-commit`        | decide  | 6       | names the commit to tag when the prep merge is missing or not `HEAD`     |
@@ -218,7 +218,20 @@ merge. An empty `gate_cmd` makes it refuse; set `GATE_CMD` in `.release-gate`.
 
 Exit `4` means the gate failed or rewrote files; fix, commit, and run it again. Push only on `0`.
 
-Confirm with the user before pushing (checkpoint `push-prep`), then:
+Then review the prep with `/code-review <default-branch>...<prep_branch>`, and give every
+finding, pre-existing ones included, one **disposition**, as `/triage` does:
+
+- **fix**: worth doing before this release. Make the smallest fix the finding allows,
+  commit it on the prep branch, and re-run the gate.
+- **close**: not worth fixing. Record the durable reason.
+- **defer**: worth keeping, not now. File it with what would bring it back.
+
+A low-severity finding earns its fix here like any other; seeing it does not make it
+release work. The review is done when every finding has a disposition and every fix is
+committed. Then record it: `~/.claude/bin/pr-cycle reviewed <prep_branch>`.
+
+Confirm with the user before pushing (checkpoint `push-prep`), naming each finding and its
+disposition, then:
 
 ```bash
 git push -u origin <prep_branch>
