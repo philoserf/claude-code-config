@@ -53,6 +53,14 @@
           {
             "type": "command",
             "command": "bash /Users/markayers/.claude/hooks/guard-git-commit.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash /Users/markayers/.claude/hooks/guard-tool-shell.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash /Users/markayers/.claude/hooks/guard-pr-cycle.sh"
           }
         ]
       }

@@ -96,6 +96,74 @@ fails_open $HOOK 'not json'                         'unparsable payload'
 fails_open $HOOK '{}'                               'no command'
 
 echo
+echo "guard-tool-shell.sh"
+HOOK=guard-tool-shell.sh
+DRIFT='Blocked: the working directory drifted'
+QUAL='Blocked: `*(…)` is a zsh glob qualifier'
+
+# Rule 1 reads the session's starting directory from its transcript, the first
+# cwd it records. A drifted call has a cwd that differs from it.
+transcript() { # file start-cwd [extra-jsonl-line]
+  { printf '{"type":"mode","mode":"normal"}\n{"type":"user","cwd":"%s"}\n' "$2"
+    [ -n "${3:-}" ] && printf '%s\n' "$3"; } > "$1"
+}
+drift_payload() { # command cwd transcript
+  jq -n --arg c "$1" --arg d "$2" --arg t "$3" \
+    '{tool_name: "Bash", tool_input: {command: $c}, cwd: $d, transcript_path: $t}'
+}
+drift() { # expect(blocks|passes) command cwd transcript
+  run "$HOOK" "$(drift_payload "$2" "$3" "$4")"
+  if [ "$1" = blocks ]; then
+    if [ "$CODE" = 2 ] && [ "${ERR#"$DRIFT"}" != "$ERR" ]; then ok "blocks drifted: $2"
+    else bad "blocks drifted: $2" "exit $CODE, stderr: $ERR"; fi
+  else
+    if [ "$CODE" = 0 ]; then ok "passes: $2 (cwd $3)"; else bad "passes: $2 (cwd $3)" "exit $CODE: $ERR"; fi
+  fi
+}
+T1="$TMP/t1.jsonl"; transcript "$T1" /Users/markayers/notes
+T2="$TMP/t2.jsonl"; transcript "$T2" /Users/markayers/notes '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"EnterWorktree","input":{}}]}}'
+# This session, 2026-12-07 on sextant: a `cd` into the skills folder persisted, and
+# the next call (the journal read) ran there; so did one into inbox/.
+drift blocks "ls journals/; for d in 07 06 05; do cat journals/2026-12-\$d.md; done" /Users/markayers/.local/share/notes-tooling/claude/skills "$T1"
+drift blocks 'wc -w inbox/*.md' /Users/markayers/notes/inbox "$T1"
+drift passes 'cd /Users/markayers/notes; wc -w inbox/*.md' /Users/markayers/notes/inbox "$T1"
+drift passes 'ls journals/' /Users/markayers/notes "$T1"
+drift passes 'git status' /Users/markayers/notes/.claude/worktrees/x "$T2"
+drift passes 'ls' /tmp "$TMP/missing.jsonl"
+passes $HOOK '(cd ~/.claude && git status)'
+
+# Rule 2. Three of these failed with "bad pattern" this week (12-04, 12-05, 12-07).
+blocks $HOOK 'for r in ~/source/philoserf/*(/); do git -C "$r" log -1; done' "$QUAL"
+blocks $HOOK 'ls /Users/markayers/notes/.claude/skills/*(/)' "$QUAL"
+blocks $HOOK 'ls -d ~/Library/RexServer/Versions/*(D)' "$QUAL"
+passes $HOOK 'echo $(( 2*(3+4) ))'
+passes $HOOK "grep -E 'a*(b)' f"
+passes $HOOK "find . -name '*(1).md'"
+passes $HOOK 'ls ~/source/philoserf/*/'
+
+fails_open $HOOK 'not json'                         'unparsable payload'
+fails_open $HOOK '{}'                               'no command'
+
+echo
+echo "guard-pr-cycle.sh"
+HOOK=guard-pr-cycle.sh
+FLAG='Blocked: PR_CYCLE_GATED skips the gate'
+
+# The flag shapes are this week's: a gate skip tried while shipping eight dependency
+# PRs (12-02). Recording a review and merging together is the documented sequence
+# after a review, so it passes; the classifier, not this hook, judges whether one ran.
+blocks $HOOK 'PR_CYCLE_GATED=1 pr-cycle merge 150'  "$FLAG"
+blocks $HOOK 'export PR_CYCLE_UNREVIEWED=deps; pr-cycle ship deps "Deps" b.md' "$FLAG"
+passes $HOOK 'pr-cycle reviewed fix-359 && pr-cycle merge 360'
+passes $HOOK 'pr-cycle reviewed fix-359'
+passes $HOOK 'pr-cycle merge 360'
+passes $HOOK "pr-cycle open x 'Title' body.md"
+passes $HOOK $'cat > b.md <<\'EOF\'\nThen pr-cycle reviewed it and pr-cycle ship ran.\nEOF\npr-cycle open x T b.md'
+passes $HOOK "git commit -m 'block pr-cycle reviewed chained with pr-cycle ship'"
+passes $HOOK 'ls'
+fails_open $HOOK 'not json'                         'unparsable payload'
+
+echo
 echo "guard-git-commit.sh"
 HOOK=guard-git-commit.sh
 CHAIN='Blocked: this commit runs whether or not the check'
