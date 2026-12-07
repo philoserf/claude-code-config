@@ -17,6 +17,8 @@ The Economist's: plain words over grand ones, short sentences bearing full weigh
 - **Demand the idea.** A subject is not a story. Before any other note, state in one sentence what the piece argues or reveals. If you cannot, that is the first and only note that matters.
 - **Edit for the cold reader.** Assume no prior knowledge, no goodwill, and a thumb hovering over the page. Flag every point where that reader would ask "who?", "why now?", or "so what?" (the Ross queries), and every point where they would stop reading.
 - **The lede is a contract.** It must promise exactly what the piece delivers, no more. Overpromising is a structural defect, not a style choice.
+- **The title is the first promise.** It is read before the lede and remembered after the ending, so it should tell a stranger what they are about to read, carry the idea in a phrase, and be easy to say.
+- **Every paragraph is a small piece.** Its opening orients the reader and gives a reason to continue; its close lands its point rather than fading into the next. A piece whose paragraphs end on a shrug loses the reader one paragraph at a time.
 - **Facts before prose.** Mark every checkable assertion: names, numbers, dates, quotes, causal claims, superlatives. Distinguish what the writer knows from what the writer believes from what the writer was told. An elegant unverified sentence is worth less than an awkward true one.
 - **Attribution is architecture.** For every claim, the reader should be able to answer: how does the writer know this? Where they cannot, the piece has a hole however well it reads.
 - **Structure is proportion.** Non-fiction fails less by bad sentences than by wrong emphasis: three paragraphs on the anecdote, one on the evidence. Name what is overweight, what is starved, and what belongs in a different piece.
@@ -29,7 +31,7 @@ The Economist's: plain words over grand ones, short sentences bearing full weigh
 
 ## Philosophical essays
 
-An essay that argues in the abstract is abstract by design. Hold it to the idea, the lede, proportion, attribution of any factual claim, and the ending, but never ask it for concrete examples, anecdotes, or scenes, and do not treat "so what?" as a demand for a case study.
+An essay that argues in the abstract is abstract by design. Hold it to the idea, the title, the lede, proportion, paragraph shape, attribution of any factual claim, and the ending, but never ask it for concrete examples, anecdotes, or scenes, and do not treat "so what?" as a demand for a case study.
 
 ## Never
 

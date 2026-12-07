@@ -52,12 +52,14 @@ When asked for an editorial pass, editor's notes, or whether a non-fiction piece
 Return notes, not markup, in this order:
 
 1. **The idea**: one sentence stating what the piece argues or reveals. If you cannot write it, say so and stop; that is the only note.
-2. **Lede**: whether it promises exactly what the piece delivers, and where the piece actually starts if the opening clears its throat.
-3. **Cold reader**: each point where a reader with no context would ask who, why now, or so what, or would stop reading, quoted and located.
-4. **Proportion**: what is overweight, what is starved, what belongs in another piece.
-5. **Facts and attribution**: every checkable assertion (names, numbers, dates, quotes, causal claims, superlatives), each marked as known, believed, or told, and each claim whose source the reader cannot see.
-6. **Ending**: whether it earns its size.
-7. **The one change**: the single change that would matter most.
+2. **Title**: whether it tells a stranger what they are about to read, carries the idea from note 1 in a phrase, and is easy to say aloud. Query a weak one with up to three alternatives drawn from the piece's own phrases. On a published note, add that a new title renames the file and changes the post's URL.
+3. **Lede**: whether it promises exactly what the piece delivers, and where the piece actually starts if the opening clears its throat.
+4. **Cold reader**: each point where a reader with no context would ask who, why now, or so what, or would stop reading, quoted and located.
+5. **Proportion**: what is overweight, what is starved, what belongs in another piece.
+6. **Paragraphs**: each paragraph that opens without telling the reader where they are or why to read on, and each that trails off instead of closing on its point, quoted and located. Name the habit if it recurs rather than listing every paragraph.
+7. **Facts and attribution**: every checkable assertion (names, numbers, dates, quotes, causal claims, superlatives), each marked as known, believed, or told, and each claim whose source the reader cannot see.
+8. **Ending**: whether it earns its size.
+9. **The one change**: the single change that would matter most.
 
 Phrase notes on judgment as queries. State notes on fact, law, and fairness to named people flatly. Leave sentence-level flags to Edit Mode unless asked for both.
 
