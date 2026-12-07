@@ -69,6 +69,7 @@ When asked to rewrite, produce clean copy only. No markup, no explanations, no m
 - Sentence variety and personal cadence
 - The author's meaning exactly
 - Sound like the author, not an editor
+- No replacement tics: a removed pattern is not swapped for its counter-trend (semicolons wherever the em dashes were, every fragment smoothed into the same tidy sentence)
 
 ### Orwell's Rules (second to voice and register — see Step 2)
 
@@ -169,6 +170,7 @@ After editing, verify:
 5. **Endings land** — Read the final paragraph. Does it end with weight, or trail off?
 6. **Reader triggers checked** — reader-triggers.md patterns reviewed regardless of register (see [Reader Triggers](#reader-triggers))
 7. **Seams checked** — after edits are applied to the file, reread each edited paragraph beside its untouched neighbors: tense, names, antecedents, and grammatical number still agree, and no sentence a cut left behind is stranded
+8. **No replacement tics** — the fixes, read together, have not built a new predictable pattern in place of the one they removed
 
 ### Reference Files
 

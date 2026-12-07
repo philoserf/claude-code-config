@@ -26,7 +26,7 @@ Adverbs reached for to make mundane descriptions feel significant: "quietly", "d
 
 #### "Delve" and Friends
 
-Overused AI vocabulary: "delve", "certainly", "utilize", "leverage" (as a verb), "robust", "streamline", "harness".
+Overused AI vocabulary: "delve", "certainly", "utilize", "leverage" (as a verb), "robust", "streamline", "harness", and the hype verbs "elevate", "supercharge", "unleash", "unlock", "transform".
 
 - "Let's delve into the details…"
 - "We certainly need to leverage these robust frameworks…"
@@ -178,10 +178,11 @@ Every list item opens with a bolded phrase. Wary readers now take this format as
 
 #### Unicode Decoration
 
-Unicode arrows (→), smart/curly quotes, and other characters not naturally typed on a standard keyboard.
+Unicode arrows (→), smart/curly quotes, emoji prefixed to headings and bullets, and other characters not naturally typed on a standard keyboard.
 
 - "Input → Processing → Output"
 - ""Smart quotes" instead of straight "quotes""
+- "🚀 Fast setup", "💡 Pro tip"
 
 ### Composition
 
@@ -210,6 +211,13 @@ A single argument restated ten different ways across thousands of words to feel 
 #### Content Duplication
 
 Entire sections or paragraphs repeated verbatim — a sign the model lost track of what it already wrote.
+
+#### Process Leakage
+
+Sentences about how the piece was made (the tools, the drafting, the brief it answers) instead of its subject, or text told from the system's side rather than the reader's. Flag with `[cut: process]`. Keep it when the process is the subject or is part of the author's voice.
+
+- "Written in Neovim and built with Hugo."
+- "Your upload is in the queue and has not been processed yet."
 
 #### The Signposted Conclusion
 
