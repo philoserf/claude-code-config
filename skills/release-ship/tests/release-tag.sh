@@ -17,7 +17,7 @@ PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
 bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n         %s\n' "$1" "$2"; }
 check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "want '$3', got '$2'"; fi; }
-has()   { if printf '%s' "$2" | grep -qE -- "$3"; then ok "$1"; else bad "$1" "no '$3' in: $2"; fi; }
+has()   { if grep -qE -- "$3" <<<"$2"; then ok "$1"; else bad "$1" "no '$3' in: $2"; fi; }
 
 # A global tag.gpgSign would sign `git tag 1.0.0` and die on "no tag message?";
 # the identity lets every fixture commit. Same reason as exit-codes.sh.

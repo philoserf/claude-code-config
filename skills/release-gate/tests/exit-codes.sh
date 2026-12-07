@@ -57,11 +57,11 @@ assert() { # want got label
 }
 
 assert_has() { # extended-regex text label
-  if printf '%s' "$2" | grep -qE -- "$1"; then ok "$3"; else bad "$3" "no '$1' in: $2"; fi
+  if grep -qE -- "$1" <<<"$2"; then ok "$3"; else bad "$3" "no '$1' in: $2"; fi
 }
 
 assert_lacks() { # extended-regex text label
-  if printf '%s' "$2" | grep -qE -- "$1"; then bad "$3" "unexpected '$1' in: $2"; else ok "$3"; fi
+  if grep -qE -- "$1" <<<"$2"; then bad "$3" "unexpected '$1' in: $2"; else ok "$3"; fi
 }
 
 row() { # check-number  gate-output  -> status word

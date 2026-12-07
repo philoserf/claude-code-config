@@ -33,7 +33,8 @@ tasks:
     cmds:
       - bun fmt --check --no-script "**/*.md"
       - bunx biome check .
-      - git ls-files -z -- '*.sh' 'bin/*' | xargs -0 shellcheck
+      # bin/ holds Python too (skill-frontmatter): shellcheck takes the shell scripts.
+      - git ls-files -- '*.sh' 'bin/*' | while IFS= read -r f; do case "$(head -1 "$f")" in *python* | *uv\ run*) ;; *) printf '%s\0' "$f" ;; esac; done | xargs -0 shellcheck
       - task: test
 
   format:md:

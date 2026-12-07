@@ -61,14 +61,14 @@ lint_dir() {
     # Inline code holds examples like `[[A]]`, not links, so strip it first.
     # shellcheck disable=SC2016  # the backticks are literal markdown, not expansions
     while IFS= read -r link; do
-      printf '%s\n' "$names" | grep -qxF -- "$link" || report "$f" "dead link [[$link]]"
+      grep -qxF -- "$link" <<<"$names" || report "$f" "dead link [[$link]]"
     done < <(sed 's/`[^`]*`//g' "$f" | grep -oE '\[\[[^]|]+' | sed 's/^\[\[//' | sort -u)
 
     allow=$(sed -n 's/.*<!-- memory-lint allow:\(.*\)-->.*/\1/p' "$f" | tr ',' '\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
     for term in "${RETIRED[@]}"; do
       line=$(grep -niF -m 1 -- "$term" "$f" | cut -d: -f1)
       [ -n "$line" ] || continue
-      printf '%s\n' "$allow" | grep -qixF -- "$term" && continue
+      grep -qixF -- "$term" <<<"$allow" && continue
       report "$f:$line" "mentions retired term '$term'"
     done
   done
