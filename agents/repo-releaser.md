@@ -3,6 +3,7 @@ name: repo-releaser
 description: "Cuts one philoserf release end to end for /release-sweep: prep PR, gate, tag, GitHub release, deploy where the plan names one, milestone cleanup. Launched in the background, one per repo, by the release-sweep skill; its prompt names REPO and VERSION, which the user has already confirmed. Never asks the user anything and returns a fixed-shape report."
 tools:
   - Bash
+  - Skill
   - Read
   - Edit
   - Write
@@ -29,13 +30,26 @@ proceed and note it in your report:
 - `plan`
 - `changelog`
 - `plan-issue-gaps`: report the undone items under "Anything off-plan"
-- `push-prep`
+- `push-prep`: only once the prep review below is done; put each finding and its
+  disposition under "Review" in your report
 - `merge-prep`: merge through `~/.claude/bin/pr-cycle merge`, after the repo's gate passes
 - `push-tag`
 - `deploy`: only where the plan names a `deploy_cmd`
 
 A step the skill does not hand to the user, such as creating the release in Phase 8, needs
 no checkpoint: run it.
+
+## The prep review
+
+release-ship Phase 5 reviews the prep before `push-prep`. Run it yourself from the repo's
+checkout: `/code-review <default-branch>...<prep_branch>` through the Skill tool. Give each
+finding its disposition as the skill says: **fix** is the smallest fix, committed on the
+prep branch with the gate re-run; **close** records the reason in your report; **defer**
+files an issue saying what would bring it back. Then `~/.claude/bin/pr-cycle reviewed
+<prep_branch>`.
+
+If the review cannot run (no Skill tool here, or it fails), stop before pushing and report
+the prep branch as ready for review, with the remaining commands.
 
 ## When to stop instead
 
@@ -98,6 +112,7 @@ REPO VERSION
 - Tag: <tag> at <sha> | not pushed — why
 - Release: <url> (prerelease: yes/no) | not created — why
 - Prep PR: #N merged | open — why
+- Review: each finding and its disposition (fix / close / defer) | none | not run — why
 - CHANGELOG: one line on what the entry says
 - Deploy: done, and how verified | n/a | failed — why
 - Milestone: deleted | kept — why
