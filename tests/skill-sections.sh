@@ -26,7 +26,7 @@ for f in "$ROOT"/skills/*/SKILL.md "$ROOT"/.claude/skills/*/SKILL.md; do
   [ -f "$f" ] || continue
   rel=${f#"$ROOT"/}
   [ "$(basename "$(dirname "$f")")" = rex ] && continue
-  frontmatter "$f" | grep -q '^disable-model-invocation: true' && continue
+  grep -q '^disable-model-invocation: true' <<<"$(frontmatter "$f")" && continue
   count=$(grep -c "^$HEADING\$" "$f")
   last=$(grep '^## ' "$f" | tail -1)
   if [ "$count" -eq 0 ]; then

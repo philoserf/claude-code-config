@@ -40,7 +40,6 @@ Brief each run with:
 - the **read-only** limit: nothing moved, renamed, trashed, committed, or edited; stop where the skill asks for approval;
 - where to save: `<scratch>/<skill>-eval/iteration-N/<eval-id>/<config>/run-K/response.md`, then return the same text.
 
-
 ## Step 4: Grade
 
 When every run has reported, match runs to their transcripts:
@@ -91,3 +90,9 @@ Large format gains are expected: the runs without the skill have never seen the 
 - name each defect found, and the fix proposed;
 - after an approved fix, rerun the affected prompts as `iteration-N+1`, with `old_skill` as the baseline;
 - commit `evals/` (prompts, fixture builder, ground truth, grader, trigger prompts, and the trigger result with its date) in the skill's repo.
+
+## Do not use when
+
+- Writing a new skill or editing its prose — use `/writing-for-agents`
+- Checking the frontmatter of every skill — run `bin/skill-frontmatter`
+- Reviewing code — use `/code-review`

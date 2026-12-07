@@ -58,7 +58,7 @@ if [ "$(plan is_github)" = "1" ]; then
     echo "Not tagging: the merged-PR lookup for $PREP_BRANCH failed (gh or jq, above)."
     exit 1
   fi
-elif git log -1 --format=%s HEAD | grep -qE "$SUBJECT_RE"; then
+elif grep -qE "$SUBJECT_RE" <<<"$(git log -1 --format=%s HEAD)"; then
   MERGED_SHA="$HEAD_SHA"
 else
   # A merge commit whose second parent is the pushed prep branch. Both sides must
