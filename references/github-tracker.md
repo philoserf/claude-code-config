@@ -31,10 +31,16 @@ these repos take no external PRs as requests.
 
 ## Labels
 
-The repos share one vocabulary. Apply a label only if `gh label list` shows the repo has
-it; never create labels.
+The repos share one vocabulary, with the same colors and descriptions everywhere; the
+site repos (site, sandbox, crbgc, mtg, traveller) carry all of it, standardized
+2026-12-08. A repo that lacks a vocabulary label gets it created, copied from a repo
+that has it (`gh label list --json name,color,description`); never create a label
+outside the vocabulary. A few repo-local labels predate it and stay where they are used
+(`question` on site; `evidence:read-verified` and `waiting` on crbgc); don't apply them
+elsewhere.
 
 - **Category**: `bug`, `enhancement`, `chore`, `tech-debt`, `documentation`.
+- **Dependencies**: `dependencies`, on a pull request that updates a dependency file.
 - **Kind**: `kind:decision` for an issue whose resolution is a decision, not a deliverable.
   Other `kind:*` labels belong to the skills that file them (`code-theory`,
   `code-walkthrough`, audits); don't apply them from here.
