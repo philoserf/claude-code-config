@@ -34,10 +34,10 @@ paths:
   to Opus at `high`, a judgment-heavy skill is already getting what it needs and a pin saying so
   is residue.
   - Pin `model:` **downward only**, and only where the job is mechanical enough that the
-    session's model is overkill: `release-gate` (reads a table a script produced),
-    `cc-release-review` (diffs two versions against a template). Use the **alias** (`sonnet`),
+    session's model is overkill, as `cc-release-review` is (it diffs two versions against a
+    template). Use the **alias** (`sonnet`),
     never a model ID — an alias tracks the current model in its tier, an ID is a pin with a
-    version number on it. `sonnet` rather than `haiku` on both because each one writes.
+    version number on it. `sonnet` rather than `haiku` there, because it writes.
   - The other case for a downward pin is a **fan-out worker**, and it holds even when the work
     is the opposite of mechanical — ideation, say.
     The economics invert when a parent spawns N workers and does all the synthesis itself:
