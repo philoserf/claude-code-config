@@ -21,7 +21,13 @@
       "Bash(~/.claude/skills/release-ship/scripts/release-tag.sh *)",
       "mcp__computer-use__screenshot"
     ],
-    "defaultMode": "auto"
+    "defaultMode": "auto",
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(~/.ssh/**)",
+      "Read(~/.config/gh/**)"
+    ]
   },
   "model": "opus",
   "hooks": {
