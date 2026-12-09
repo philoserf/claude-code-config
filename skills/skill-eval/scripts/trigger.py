@@ -11,8 +11,8 @@ Usage:
 fresh `claude -p` in a throwaway project holding the skill under test (its real folder,
 description swapped in when --description is given) beside --neighbors, the skills it
 competes with, and --context as the project CLAUDE.md. A run counts as fired when the
-first tool call is Skill naming the skill; any other first call, a plain answer, or the
-timeout counts as not fired. The session is killed as the first tool call finishes
+first tool call is Skill naming the skill; any other first call or a plain answer counts
+as not fired. A run that fails or times out is reported separately and left out of the score. The session is killed as the first tool call finishes
 streaming, before any tool runs.
 
 Runs go one at a time with REX_* and CLAUDECODE removed from the environment: parallel
@@ -72,6 +72,8 @@ def build_project(args):
 
 
 def fired(query, name, root, model, timeout):
+    """True if the first tool call is Skill naming the skill, False if the run
+    answered or called another tool, None if the run failed or timed out."""
     env = {
         k: v
         for k, v in os.environ.items()
@@ -96,11 +98,11 @@ def fired(query, name, root, model, timeout):
         while time.time() - start < timeout:
             if not select.select([proc.stdout], [], [], 1.0)[0]:
                 if proc.poll() is not None:
-                    return False
+                    return None  # exited before a result event
                 continue
             chunk = os.read(proc.stdout.fileno(), 65536)
             if not chunk:
-                return False
+                return None  # stream ended before a result event
             buf += chunk.decode("utf-8", "replace")
             while "\n" in buf:
                 line, buf = buf.split("\n", 1)
@@ -109,7 +111,7 @@ def fired(query, name, root, model, timeout):
                 except json.JSONDecodeError:
                     continue
                 if ev.get("type") == "result":
-                    return False
+                    return None if ev.get("is_error") else False
                 if ev.get("type") != "stream_event":
                     continue
                 se = ev.get("event", {})
@@ -131,7 +133,7 @@ def fired(query, name, root, model, timeout):
                     return called == name or called.endswith(":" + name)
                 elif kind == "message_stop" and not tool:
                     return False
-        return False
+        return None  # timed out
     finally:
         if proc.poll() is None:
             proc.kill()
@@ -153,23 +155,37 @@ def main():
     evals = json.loads(Path(args.evals).read_text())
     root, name, desc = build_project(args)
     results = []
+    failed_total = 0
     try:
         for e in evals:
-            hits = sum(
+            outcomes = [
                 fired(e["query"], name, root, args.model, args.timeout)
                 for _ in range(args.runs)
+            ]
+            failed = outcomes.count(None)
+            failed_total += failed
+            valid = args.runs - failed
+            hits = outcomes.count(True)
+            ok = valid > 0 and (hits / valid >= 0.5) == e["should_trigger"]
+            results.append(
+                {**e, "triggers": hits, "runs": valid, "failed": failed, "pass": ok}
             )
-            ok = (hits / args.runs >= 0.5) == e["should_trigger"]
-            results.append({**e, "triggers": hits, "runs": args.runs, "pass": ok})
-            mark = "ok  " if ok else "MISS"
+            mark = "ERR " if valid == 0 else ("ok  " if ok else "MISS")
             print(
-                f"{mark} {hits}/{args.runs} {'should ' if e['should_trigger'] else 'shouldn’t'}  {e['query'][:80]}",
+                f"{mark} {hits}/{valid}{f' ({failed} failed)' if failed else ''} {'should ' if e['should_trigger'] else 'shouldn’t'}  {e['query'][:80]}",
                 flush=True,
             )
     finally:
         shutil.rmtree(root, ignore_errors=True)
     passed = sum(r["pass"] for r in results)
     print(f"{passed}/{len(results)} passed")
+    if failed_total:
+        print(
+            f"{failed_total} runs failed or timed out (claude -p exited early, reported an error, "
+            f"or passed --timeout {args.timeout}s); they are left out of the score. "
+            "Check `claude -p` by hand before trusting this result.",
+            file=sys.stderr,
+        )
     report = {
         "skill": name,
         "description": desc,
@@ -180,6 +196,8 @@ def main():
     }
     if args.out:
         Path(args.out).write_text(json.dumps(report, indent=2) + "\n")
+    if failed_total:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
