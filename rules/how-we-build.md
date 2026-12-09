@@ -24,8 +24,10 @@ Three stages, in order: make it work, make it right, then practice keeps both ho
 ## Make it right
 
 - Fix the cause. A guard that hides a crash is not a fix.
+- A flaky test is a bug, not noise: never skip it, add a sleep, or rerun it until it passes. Find the cause, or delete the test and say why in the commit.
 - Finish and check one small unit before starting the next.
 - Tests call code the way its user does and check what that user would see. A test that still passes when every function returns nothing gets deleted.
+- Parsers, serializers, and anything that round-trips get a property test beside the examples—decode(encode(x)) is x, a second run changes nothing: a fuzz target in Go, fast-check in TypeScript, Hypothesis in Python.
 - Refactor against pinned behavior: pin it, change the structure, prove nothing changed.
 - Measure where a tool can, instead of judging. Both tools are unclebob's, run through `uvx` from git at a pinned commit, on a source path—never the whole tree, or gitignored build output gets scored:
   - `crapper` (complexity × coverage): CRAP ≤ 15, with untestable glue (plugin entry points, `main`) excluded.
