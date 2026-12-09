@@ -106,8 +106,7 @@ When every agent has reported:
   - **Prep PR:** merged.
   - **Local branch:** none left behind.
   - **Checkout:** clean and level with origin.
-- **Report** one line per repo: tag, release link, and deployed or not. Then offer a co-log
-  line for today's daily note.
+- **Report** one line per repo: tag, release link, and deployed or not.
 
 ## Do not use when
 
