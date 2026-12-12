@@ -21,15 +21,38 @@
       "Bash(~/.claude/skills/release-ship/scripts/release-tag.sh *)",
       "mcp__computer-use__screenshot"
     ],
-    "defaultMode": "auto",
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.local)",
       "Read(~/.ssh/**)",
       "Read(~/.config/gh/**)"
-    ]
+    ],
+    "defaultMode": "auto"
   },
-  "model": "opus",
+  "skillOverrides": {
+    "plugin_cloudflare_cloudflare:agents-sdk": "off",
+    "plugin_cloudflare_cloudflare:basin": "off",
+    "plugin_cloudflare_cloudflare:cf-cli": "off",
+    "plugin_cloudflare_cloudflare:cloudflare": "off",
+    "plugin_cloudflare_cloudflare:cloudflare-app-bootstrap": "off",
+    "plugin_cloudflare_cloudflare:cloudflare-email-service": "off",
+    "plugin_cloudflare_cloudflare:cloudflare-one": "off",
+    "plugin_cloudflare_cloudflare:cloudflare-one-migrations": "off",
+    "plugin_cloudflare_cloudflare:durable-objects": "off",
+    "plugin_cloudflare_cloudflare:frameworks-on-cloudflare": "off",
+    "plugin_cloudflare_cloudflare:gateway-workers": "off",
+    "plugin_cloudflare_cloudflare:k2": "off",
+    "plugin_cloudflare_cloudflare:nextjs-on-cloudflare": "off",
+    "plugin_cloudflare_cloudflare:sandbox-migrate-to-next": "off",
+    "plugin_cloudflare_cloudflare:sandbox-next": "off",
+    "plugin_cloudflare_cloudflare:sandbox-stable": "off",
+    "plugin_cloudflare_cloudflare:turnstile-spin": "off",
+    "plugin_cloudflare_cloudflare:web-perf": "off",
+    "plugin_cloudflare_cloudflare:workers-best-practices": "off",
+    "plugin_cloudflare_cloudflare:workers-development": "off",
+    "plugin_cloudflare_cloudflare:workers-profiling": "off",
+    "plugin_cloudflare_cloudflare:wrangler": "off"
+  },
   "hooks": {
     "PostToolUse": [
       {
@@ -168,28 +191,5 @@
       "**Org-specific CLIs**: None configured — user-level CLAUDE.md notes tool preferences (Obsidian CLI default vault=notes, the safari MCP for browser automation, `bunx` over `npx`, GNU coreutils with `g` prefix) but these are personal tool defaults, not org CLIs"
     ]
   },
-  "skillOverrides": {
-    "plugin_cloudflare_cloudflare:agents-sdk": "off",
-    "plugin_cloudflare_cloudflare:basin": "off",
-    "plugin_cloudflare_cloudflare:cf-cli": "off",
-    "plugin_cloudflare_cloudflare:cloudflare": "off",
-    "plugin_cloudflare_cloudflare:cloudflare-app-bootstrap": "off",
-    "plugin_cloudflare_cloudflare:cloudflare-email-service": "off",
-    "plugin_cloudflare_cloudflare:cloudflare-one": "off",
-    "plugin_cloudflare_cloudflare:cloudflare-one-migrations": "off",
-    "plugin_cloudflare_cloudflare:durable-objects": "off",
-    "plugin_cloudflare_cloudflare:frameworks-on-cloudflare": "off",
-    "plugin_cloudflare_cloudflare:gateway-workers": "off",
-    "plugin_cloudflare_cloudflare:k2": "off",
-    "plugin_cloudflare_cloudflare:nextjs-on-cloudflare": "off",
-    "plugin_cloudflare_cloudflare:sandbox-migrate-to-next": "off",
-    "plugin_cloudflare_cloudflare:sandbox-next": "off",
-    "plugin_cloudflare_cloudflare:sandbox-stable": "off",
-    "plugin_cloudflare_cloudflare:turnstile-spin": "off",
-    "plugin_cloudflare_cloudflare:web-perf": "off",
-    "plugin_cloudflare_cloudflare:workers-best-practices": "off",
-    "plugin_cloudflare_cloudflare:workers-development": "off",
-    "plugin_cloudflare_cloudflare:workers-profiling": "off",
-    "plugin_cloudflare_cloudflare:wrangler": "off"
-  }
+  "model": "fable"
 }
