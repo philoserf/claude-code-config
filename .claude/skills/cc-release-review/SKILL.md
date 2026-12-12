@@ -49,7 +49,7 @@ NEWEST=$(grep -m1 '^## ' ~/.claude/cache/changelog.md | sed 's/^## //')
 
 Either way, that set of versions — the **slice**, as later steps call it — is the review scope. If no version is newer, tell the user they're up to date and skip to step 5.
 
-Do **not** ask the user to run `/release-notes`. Since v2.1.208 it renders notes in the UI without adding them to the model's context, so its output never reaches you.
+Do **not** ask the user to run `/changelog` (formerly `/release-notes`). Since v2.1.208 it renders notes in the UI without adding them to the model's context, so its output never reaches you.
 
 Do **not** read any config files yet. Wait for the changelog to arrive.
 
