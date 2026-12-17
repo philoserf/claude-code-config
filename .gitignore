@@ -2,6 +2,7 @@
 /.last-cleanup
 /backups/
 /cache/
+/cc-plugin-buddy/
 /chrome/
 /feedback/
 /file-history/
@@ -11,6 +12,7 @@
 /paste-cache/
 /plans/
 /plugins/
+/rm-guard/
 /session-env/
 /sessions/
 /shell-snapshots/
