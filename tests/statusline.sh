@@ -18,8 +18,6 @@
 set -uo pipefail
 
 SL="$(cd "$(dirname "$0")/.." && pwd)/statusline-command.sh"
-# Field positions below assume no hostname, which the script adds only over SSH.
-unset SSH_CONNECTION
 PASS=0
 FAIL=0
 
@@ -30,12 +28,12 @@ trap cleanup EXIT
 ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
 bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n         %s\n' "$1" "$2"; }
 
-# Symbol group as the status line renders it: strip ANSI, drop dir and branch.
+# Symbol group as the status line renders it: strip ANSI, drop host, dir and branch.
 symbols() { # $1 = repo dir
   printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":""}}' "$1" \
     | bash "$SL" \
     | sed 's/\x1b\[[0-9;]*m//g' \
-    | awk '{print $3}'
+    | awk '{print $4}'
 }
 
 oracle() { # $1 = repo dir -> starship's own answer, or empty if unavailable
@@ -99,14 +97,14 @@ echo "statusline: branch and hostname"
 
 D="$(repo)"
 got="$(printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":""}}' "$D" \
-  | bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $2}')"
+  | bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $3}')"
 want="$(git -C "$D" symbolic-ref --short HEAD)"
 [ "$got" = "$want" ] && ok "branch renders bare, like starship" || bad "branch renders bare, like starship" "got '$got'"
 
 got="$(printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":""}}' "$D" \
-  | SSH_CONNECTION='10.0.0.1 1 10.0.0.2 22' bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $1}')"
+  | bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $1}')"
 want="$(hostname -s)"
-[ "$got" = "$want" ] && ok "SSH session leads with the hostname" || bad "SSH session leads with the hostname" "got '$got'"
+[ "$got" = "$want" ] && ok "every session leads with the hostname" || bad "every session leads with the hostname" "got '$got'"
 
 echo
 echo "statusline: git status symbols"
@@ -169,7 +167,7 @@ echo "statusline: context window and model name"
 
 # Everything after the directory, ANSI stripped, for a payload outside any repo.
 tail_of() { # $1 = JSON payload
-  printf '%s' "$1" | bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f2-
+  printf '%s' "$1" | bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f3-
 }
 # The SGR code wrapping the context label, to check the fill color.
 color_of() { # $1 = JSON payload
@@ -212,7 +210,7 @@ echo "statusline: rate limits"
 # Everything after the model-less directory, in UTC so reset times are fixed.
 limits_of() { # $1 = five_hour %, $2 = seven_day %
   printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":""},"rate_limits":{"five_hour":{"used_percentage":%s,"resets_at":1790367000},"seven_day":{"used_percentage":%s,"resets_at":1790848800}}}' "$WORK" "$1" "$2" \
-    | TZ=UTC bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f2- | sed 's/ *$//'
+    | TZ=UTC bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f3- | sed 's/ *$//'
 }
 
 for c in "6|3|" "49.9|3|" "72.4|3|5h 72% until 20:10" "6|85|7d 85% until Thu 10:00" \
@@ -226,7 +224,7 @@ got="$(printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":""},"ra
   | bash "$SL" | grep -o '\[[0-9;]*m5h' | sed 's/\[\([0-9;]*\)m.*/\1/')"
 [ "$got" = "31" ] && ok "90% is red" || bad "90% is red" "got '$got'"
 got="$(printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":""},"rate_limits":{"five_hour":{"used_percentage":55}}}' "$WORK" \
-  | bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f2- | sed 's/ *$//')"
+  | bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f3- | sed 's/ *$//')"
 [ "$got" = "5h 55%" ] && ok "missing resets_at renders no time" || bad "missing resets_at renders no time" "got '$got'"
 
 echo
@@ -234,7 +232,7 @@ echo "statusline: prompt cache"
 
 cache_of() { # $1 = prompt_cache JSON object
   printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":""},"prompt_cache":%s}' "$WORK" "$1" \
-    | bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f2- | sed 's/ *$//'
+    | bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f3- | sed 's/ *$//'
 }
 cache_case() { # name  prompt_cache-json  expected
   local got; got="$(cache_of "$2")"
@@ -272,7 +270,7 @@ cost_of() { # $1 = prompt_id or empty, $2 = total_cost_usd
   local ids='"session_id":"test-session",'
   [ -n "$1" ] && ids="$ids\"prompt_id\":\"$1\","
   printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":""},%s"cost":{"total_cost_usd":%s}}' "$WORK" "$ids" "$2" \
-    | HOME="$WORK" bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f2- | sed 's/ *$//'
+    | HOME="$WORK" bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f3- | sed 's/ *$//'
 }
 cost_case() { # name  prompt_id  total  expected
   local got; got="$(cost_of "$2" "$3")"
@@ -286,7 +284,7 @@ cost_case "next prompt accumulates" p2 2 '$0.75/$2.00'
 cost_case "new prompt before any spend" p3 2 '$0.00/$2.00'
 cost_case "no prompt_id shows the session only" "" 3.1 '$3.10'
 got="$(printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":""}}' "$WORK" \
-  | HOME="$WORK" bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f2- | sed 's/ *$//')"
+  | HOME="$WORK" bash "$SL" | sed 's/\x1b\[[0-9;]*m//g' | cut -d' ' -f3- | sed 's/ *$//')"
 [ -z "$got" ] && ok "no cost renders nothing" || bad "no cost renders nothing" "got '$got'"
 
 echo
