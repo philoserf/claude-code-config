@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Claude Code status line — mirrors ~/.config/starship.toml
-# Hostname over SSH only (dim green) + directory (repo-relative truncation,
+# Hostname (dim green) + directory (repo-relative truncation,
 # cyan) + git branch (yellow) +
 # git status (compact symbols, red) + prompt cache only when cold, degraded, or
 # missed + context used
@@ -48,10 +48,8 @@ dir=$(printf '%s' "$full_path" | awk -F/ -v n="$trunc_len" '{
 
 line=$(printf '\033[1;36m%s\033[0m' "$dir")
 
-# --- Hostname: SSH sessions only, like starship's default -----------------
-if [ -n "$SSH_CONNECTION" ]; then
-  line="$(printf '\033[2;32m%s\033[0m' "$(hostname -s)") $line"
-fi
+# --- Hostname: always, since Rex tabs on almanac are not SSH ---------------
+line="$(printf '\033[2;32m%s\033[0m' "$(hostname -s)") $line"
 
 # --- Git branch (yellow) --------------------------------------------------
 if [ -n "$repo_root" ]; then
