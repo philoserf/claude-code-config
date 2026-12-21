@@ -22,7 +22,16 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
-4. Present these candidates to the user, in order of severity. Name where each one lands:
+4. Fix each candidate at the highest level that works, and say why a higher level would not:
+   1. **Architecture** makes the mistake impossible: one owner for each piece of state, one supported way to do each task, internals hidden so the wrong import fails, one source of truth in place of hand-synced lists, and the old way deleted so no agent copies it.
+   2. **Types** make the bad state unwritable.
+   3. **A check** in the `task` gate or a hook, whose error names the file, function, or command to use instead. Where the pattern is already common, fail only on new instances.
+   4. **A test** of the behavior.
+   5. **A rule or doc**, only for judgement calls, since nothing fails when an agent skips one.
+
+   A mistake that broke a rule already written down, with nothing enforcing it, is a repeat: the candidate is to move it up a level, not to restate it. A new check counts only once it is shown failing on the session's real mistake.
+
+5. Present these candidates to the user, in order of severity. Name where each one lands:
    - `philoserf/claude-code-config` (`~/.claude`) for global rules, hooks and user skills.
    - `philoserf/notes-tooling` for the vault's skills, agents and scripts.
    - The repo itself for its `task` gate, its `CLAUDE.md`, its `docs/` and its `.claude/rules/`.

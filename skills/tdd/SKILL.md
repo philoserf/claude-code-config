@@ -40,5 +40,5 @@ When the shape of that interface is itself in question (how deep the module is, 
 ## Do not use when
 
 - Answering a design question with throwaway code — use `prototype`
-- A bug whose cause is unknown — find the cause first, then write its regression test here
+- A bug whose cause is unknown — use `repro` to find the cause first, then write its regression test here
 - Reviewing finished work — use `spec-review`
