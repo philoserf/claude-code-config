@@ -128,6 +128,7 @@
   "worktree": {
     "bgIsolation": "none"
   },
+  "workflowKeywordTriggerEnabled": false,
   "statusLine": {
     "type": "command",
     "command": "bash /Users/markayers/.claude/statusline-command.sh"
@@ -153,6 +154,8 @@
       "Working"
     ]
   },
+  "askUserQuestionTimeout": "10m",
+  "dialogExpiry": "10m",
   "tui": "fullscreen",
   "theme": "auto",
   "editorMode": "vim",
