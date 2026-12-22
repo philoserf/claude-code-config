@@ -178,6 +178,11 @@ MOD='Blocked: zsh reads the `:`'
 blocks $HOOK 'git show $c:content/_index.md' "$MOD"
 blocks $HOOK 'git show "$c:content/_index.md"' "$MOD"
 passes $HOOK 'git show "${c}:content/_index.md"'
+# From the PR #472 review: a quote between the name and the word ends the name.
+passes $HOOK 'git show "$c":content/x.md'
+passes $HOOK 'git show "$c:"content/x.md'
+passes $HOOK 'echo "$(git show "$c":content/x)"'
+blocks $HOOK 'echo "$(git show $c:content/x)"' "$MOD"
 passes $HOOK 'git show $c:README.md'
 passes $HOOK 'echo $f:t $f:h/x $f:t:r $f:s/a/b/ $f:gs/a/b/'
 passes $HOOK "echo '\$c:content'"

@@ -12,7 +12,7 @@
 #
 # Two options for rules that need more than the bare structure:
 #   -v mark=Q   leave Q where a string was, so a rule can count arguments
-#   -v keepdq=1 keep the text of "…" strings, where zsh still expands variables
+#   -v keepdq=1 keep "…" strings, quotes and all, where zsh still expands variables
 
 { src = src $0 "\n" }
 
@@ -30,13 +30,13 @@ END {
       i++; out = out mark; continue
     }
     if (c == "\"") {
-      i++
+      i++; if (keepdq) out = out "\""
       while (i <= n && substr(src, i, 1) != "\"") {
         if (substr(src, i, 1) == "\\") { i += 2; continue }
         if (keepdq) out = out substr(src, i, 1)
         i++
       }
-      i++; out = out mark; continue
+      i++; out = out (keepdq ? "\"" : mark); continue
     }
     if (c == "#" && (i == 1 || substr(src, i - 1, 1) ~ /[ \t;&|(\n]/)) {
       while (i <= n && substr(src, i, 1) != "\n") i++
