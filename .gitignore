@@ -24,6 +24,7 @@
 # Credentials & auth — must never be committed
 *credentials*.json
 /.credentials.json
+/.credentials.json.sealed/
 /mcp-client-secrets.json
 
 # Telemetry, logs, and diagnostics (may or may not exist yet)
