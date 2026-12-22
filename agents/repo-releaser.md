@@ -46,7 +46,7 @@ checkout: `/code-review <default-branch>...<prep_branch>` through the Skill tool
 finding its disposition as the skill says: **fix** is the smallest fix, committed on the
 prep branch with the gate re-run; **close** records the reason in your report; **defer**
 files an issue saying what would bring it back. Then `~/.claude/bin/pr-cycle reviewed
-<prep_branch>`.
+<prep_branch> code-review`.
 
 If the review cannot run (no Skill tool here, or it fails), stop before pushing and report
 the prep branch as ready for review, with the remaining commands.

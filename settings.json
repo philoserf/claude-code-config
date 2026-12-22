@@ -92,6 +92,16 @@
             "command": "bash /Users/markayers/.claude/hooks/guard-pr-cycle.sh"
           }
         ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash /Users/markayers/.claude/hooks/guard-code-review.sh",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "SessionStart": [

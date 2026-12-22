@@ -18,16 +18,19 @@
 #   pr-cycle open   <branch> <title> <body-file>
 #   pr-cycle merge  <pr-number>
 #   pr-cycle added  <branch>                     # files the branch adds, one a line
-#   pr-cycle reviewed <branch>                  # record that the branch head was reviewed
+#   pr-cycle reviewed <branch> <by>              # record who reviewed the branch head
 #   pr-cycle ship   <branch> <title> <body-file> [gate-command]   # gate + open + merge
 #
 # merge and ship both refuse unless `reviewed` recorded the branch's current head:
 # a review of an earlier commit does not cover what was committed after it.
+# <by> names who read that head: `self` when only its author did, else the reviewer
+# (code-review, spec-review, a person). merge and ship print it.
 # merge also refuses when GitHub's head is not that commit, and gates the head in
 # a throwaway worktree before it merges, so it is safe from any checkout. ship
 # gates in place, opens, and merges in one go. PR_CYCLE_UNREVIEWED=<reason>
 # merges or ships anyway and prints the reason. The record is git config
-# branch.<branch>.prCycleReviewed, holding the reviewed head's SHA.
+# branch.<branch>.prCycleReviewed, holding the reviewed head's SHA, with <by> in
+# prCycleReviewedBy.
 #
 # With no gate command, the gate is the one the release gate runs: GATE_CMD from
 # lib/profile.sh, a .release-gate override included, so a PR
@@ -144,11 +147,24 @@ cmd_open() {
 # head must be the one the review recorded: a commit pushed after the review was
 # never read.
 gate_pr_head() {
-  local pr="$1" branch="$2" head tmp rc
+  local pr="$1" branch="$2" head reviewed tmp rc
   head="$(gh pr view "$pr" --json headRefOid --jq .headRefOid)" || die "cannot read #$pr's head"
-  if [ -z "${PR_CYCLE_UNREVIEWED:-}" ] &&
-    [ "$head" != "$(git rev-parse -q --verify "refs/heads/$branch")" ]; then
-    die "#$pr's head is ${head:0:7}, not $branch as reviewed; fetch it, review, then: pr-cycle reviewed $branch"
+  if [ -z "${PR_CYCLE_UNREVIEWED:-}" ]; then
+    reviewed="$(git rev-parse -q --verify "refs/heads/$branch")"
+    # Right after a push the PR can still show the old head. When origin's branch is
+    # already the reviewed commit, GitHub is only behind: ask again for ten seconds.
+    if [ "$head" != "$reviewed" ] &&
+      [ "$(git ls-remote origin "refs/heads/$branch" | cut -f1)" = "$reviewed" ]; then
+      for _ in 1 2 3 4 5; do
+        sleep 2
+        head="$(gh pr view "$pr" --json headRefOid --jq .headRefOid)" || die "cannot read #$pr's head"
+        [ "$head" != "$reviewed" ] || break
+      done
+      [ "$head" = "$reviewed" ] ||
+        die "$branch is pushed as reviewed, but GitHub still shows #$pr at ${head:0:7}; run the merge again shortly"
+    fi
+    [ "$head" = "$reviewed" ] ||
+      die "#$pr's head is ${head:0:7}, not $branch as reviewed; fetch it, review, then: pr-cycle reviewed $branch <by>"
   fi
   git cat-file -e "$head^{commit}" 2>/dev/null || git fetch -q origin "$head" ||
     die "cannot fetch #$pr's head ${head:0:7}"
@@ -207,9 +223,12 @@ cmd_added() {
 # deleting the branch after the merge deletes it too.
 cmd_reviewed() {
   local branch="${1:?branch required}" sha
+  local by="${2:?say who reviewed it: self, or the reviewer, such as code-review}"
   sha="$(git rev-parse --verify -q "refs/heads/$branch")" || die "no local branch $branch"
+  git config "branch.$branch.prCycleReviewedBy" "$by" || die "cannot record the reviewer"
   git config "branch.$branch.prCycleReviewed" "$sha" || die "cannot record the review"
-  echo "reviewed: $branch at $(git rev-parse --short "$sha")"
+  echo "reviewed: $branch at $(git rev-parse --short "$sha"), by $by"
+  [ "$by" != self ] || echo "Only its author has read this. Say so before asking the user to merge it."
 }
 
 require_review() {
@@ -219,11 +238,12 @@ require_review() {
     return 0
   fi
   head="$(git rev-parse --verify -q "refs/heads/$branch")" ||
-    die "no local branch $branch; fetch it with: git fetch origin $branch:$branch, review, then: pr-cycle reviewed $branch"
+    die "no local branch $branch; fetch it with: git fetch origin $branch:$branch, review, then: pr-cycle reviewed $branch <by>"
   marked="$(git config --get "branch.$branch.prCycleReviewed" 2>/dev/null)"
-  [ -n "$marked" ] || die "$branch has no recorded review; review the diff, then: pr-cycle reviewed $branch"
+  [ -n "$marked" ] || die "$branch has no recorded review; review the diff, then: pr-cycle reviewed $branch <by>"
   [ "$marked" = "$head" ] ||
-    die "$branch was reviewed at $(git rev-parse --short "$marked") and has moved to $(git rev-parse --short "$head"); review again, then: pr-cycle reviewed $branch"
+    die "$branch was reviewed at $(git rev-parse --short "$marked") and has moved to $(git rev-parse --short "$head"); review again, then: pr-cycle reviewed $branch <by>"
+  echo "pr-cycle: $branch at $(git rev-parse --short "$head") reviewed by $(git config --get "branch.$branch.prCycleReviewedBy" || echo "someone unrecorded")"
 }
 
 cmd_ship() {

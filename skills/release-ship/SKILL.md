@@ -228,7 +228,7 @@ finding, pre-existing ones included, one **disposition**, as `/triage` does:
 
 A low-severity finding earns its fix here like any other; seeing it does not make it
 release work. The review is done when every finding has a disposition and every fix is
-committed. Then record it: `~/.claude/bin/pr-cycle reviewed <prep_branch>`.
+committed. Then record it: `~/.claude/bin/pr-cycle reviewed <prep_branch> code-review`.
 
 Confirm with the user before pushing (checkpoint `push-prep`), naming each finding and its
 disposition, then:
