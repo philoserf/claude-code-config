@@ -68,6 +68,6 @@ A recommendation on hardware, products, prices, or anything else that changes mo
 
 ## Issues and releases
 
-- Merge pull requests through `~/.claude/bin/pr-cycle merge <pr>`—content PRs and dependency sweeps included—not a direct `gh pr merge`. Both `merge` and `ship` refuse a branch head no review has passed: once the review's findings are in, `pr-cycle reviewed <branch>` records it. `merge` also refuses when GitHub's head isn't the reviewed commit, and runs the repo's local gate on that head in a throwaway worktree, from any checkout.
+- Merge pull requests through `~/.claude/bin/pr-cycle merge <pr>`—content PRs and dependency sweeps included—not a direct `gh pr merge`. Both `merge` and `ship` refuse a branch head no review has passed: once the review's findings are in, `pr-cycle reviewed <branch> <by>` records it, `<by>` being the reviewer, or `self` when only you read it. `merge` also refuses when GitHub's head isn't the reviewed commit, and runs the repo's local gate on that head in a throwaway worktree, from any checkout.
 - I delete milestones after delivery. An empty `state=all` milestone query does **not** mean milestones were never used — ask before concluding anything from milestone history.
 - Every open issue in a triage pass gets an explicit disposition (fix / close / defer with reason). List anything parked, explicitly, at the end.

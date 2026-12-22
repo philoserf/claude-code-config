@@ -158,8 +158,80 @@ blocks $HOOK $'git commit -m "see <<EOF here"\nls *(/)' "$QUAL"
 blocks $HOOK $'echo $((1<<FOO))\nls *(/)' "$QUAL"
 blocks $HOOK $'jq . <<<"$x"\nls *(/)' "$QUAL"
 
+# Rule 3. The first is the command from 2026-12-22 that left a file unedited and
+# made a negative test pass for the wrong reason.
+SEDI="Blocked: \`-i\` comes after sed's expression"
+blocks $HOOK "sed 's/2026-10-01/2026-10-02/' -i '' content/newsletter/autumn-2026.md" "$SEDI"
+blocks $HOOK "cd x && sed -E 's/a/b/' -i '' f" "$SEDI"
+blocks $HOOK "for f in a b; do sed 's/a/b/' \"\$f\" -i ''; done" "$SEDI"
+passes $HOOK "sed -i '' 's/a/b/' f"
+passes $HOOK "sed -E -i '' 's/a/b/' f"
+passes $HOOK "sed -e 's/a/b/' -i '' f"
+passes $HOOK "sed -n -e 's/a/b/p' -i '' f"
+passes $HOOK "sed -i '' -e 's/a/b/' -e 's/c/d/' f"
+passes $HOOK "sed 's/a/b/' f | grep -i x"
+passes $HOOK "sed -n 1,5p f; grep -i x f"
+passes $HOOK "echo \"sed 's/a/b/' -i '' f\""
+
+# Rule 4. The first is the other command from 2026-12-22.
+MOD='Blocked: zsh reads the `:`'
+blocks $HOOK 'git show $c:content/_index.md' "$MOD"
+blocks $HOOK 'git show "$c:content/_index.md"' "$MOD"
+passes $HOOK 'git show "${c}:content/_index.md"'
+# From the PR #472 review: a quote between the name and the word ends the name.
+passes $HOOK 'git show "$c":content/x.md'
+passes $HOOK 'git show "$c:"content/x.md'
+passes $HOOK 'echo "$(git show "$c":content/x)"'
+blocks $HOOK 'echo "$(git show $c:content/x)"' "$MOD"
+passes $HOOK 'git show $c:README.md'
+passes $HOOK 'echo $f:t $f:h/x $f:t:r $f:s/a/b/ $f:gs/a/b/'
+passes $HOOK "echo '\$c:content'"
+passes $HOOK 'echo "\$c:content" "$host:8080" "$name: a"'
+passes $HOOK $'cat > x.sh <<\'EOF\'\ngit show $c:content/x\nEOF'
+
 fails_open $HOOK 'not json'                         'unparsable payload'
 fails_open $HOOK '{}'                               'no command'
+
+echo
+echo "guard-code-review.sh"
+HOOK=guard-code-review.sh
+NOPR='Blocked: this session'
+mkdir "$TMP/bin"
+cat > "$TMP/bin/gh" <<'GHEOF'
+#!/usr/bin/env bash
+echo "$*" >> "$GH_CALLS"
+case "$3" in
+  7) echo '{"number":7}' ;;
+  8) echo 'error connecting to api.github.com' >&2; exit 1 ;;
+  9) echo 'failed to run git: fatal: not a git repository' >&2; exit 1 ;;
+  *) echo "GraphQL: Could not resolve to a PullRequest with the number of $3. (repository.pullRequest)" >&2; exit 1 ;;
+esac
+GHEOF
+chmod +x "$TMP/bin/gh"
+review() { # expect(blocks|passes) args [skill]
+  run "$HOOK" "$(jq -n --arg a "$2" --arg s "${3:-code-review}" --arg d "$TMP" \
+    '{tool_name: "Skill", tool_input: {skill: $s, args: $a}, cwd: $d}')"
+  if [ "$1" = blocks ] && [ "$CODE" = 2 ] && [ "${ERR#"$NOPR"}" != "$ERR" ]; then ok "blocks: $2"
+  elif [ "$1" = passes ] && [ "$CODE" = 0 ]; then ok "passes: ${3:-} $2"
+  else bad "$1: $2" "exit $CODE, stderr: $ERR"; fi
+}
+OLDPATH="$PATH"; export PATH="$TMP/bin:$PATH" GH_CALLS="$TMP/gh-calls"; : > "$GH_CALLS"
+# The first is the call from 2026-12-22, made from a repo with no such PR.
+review blocks 'medium 216'
+review blocks '#216 --comment'
+review blocks '--max-findings 7 216'
+review blocks 'high 9'
+review passes 'medium 7'
+review passes 'medium 8'
+: > "$GH_CALLS"
+review passes 'medium https://github.com/o/r/pull/216 (see 3 files)'
+review passes 'main...work'
+review passes '--max-findings 216'
+review passes ''
+review passes '216' editor
+if [ -s "$GH_CALLS" ]; then bad 'asks GitHub only about a bare number' "$(cat "$GH_CALLS")"; else ok 'asks GitHub only about a bare number'; fi
+export PATH="$OLDPATH"
+fails_open $HOOK 'not json'                         'unparsable payload'
 
 echo
 echo "guard-pr-cycle.sh"

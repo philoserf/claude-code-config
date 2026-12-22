@@ -74,8 +74,14 @@ B="$(mktemp)"
 ship() { (cd "$R" && "$CYCLE" ship work t "$B" "$1" >/dev/null 2>&1); echo $?; }
 check "an unreviewed branch is refused (1)" "$(ship 'touch ran')" "1"
 check "and the gate never ran" "$([ -e "$R/ran" ] && echo ran || echo not)" "not"
-(cd "$R" && "$CYCLE" reviewed work >/dev/null)
+(cd "$R" && "$CYCLE" reviewed work code-review >/dev/null)
 check "a reviewed head passes to the gate (4)" "$(ship false)" "4"
+check "ship names the reviewer" \
+  "$(cd "$R" && "$CYCLE" ship work t "$B" false 2>/dev/null | grep -c 'reviewed by code-review')" "1"
+check "a review with no reviewer named is refused" \
+  "$(cd "$R" && "$CYCLE" reviewed work >/dev/null 2>&1 && echo recorded || echo refused)" "refused"
+check "a self-review says so" \
+  "$(cd "$R" && "$CYCLE" reviewed work self | grep -c 'Only its author')" "1"
 commit "$R" --allow-empty -m more
 check "a commit after the review is refused (1)" "$(ship false)" "1"
 check "PR_CYCLE_UNREVIEWED passes to the gate (4)" \
@@ -97,7 +103,7 @@ cat >"$S/gh" <<'GHEOF'
 { printf '%q ' "$@"; echo; } >>"$GH_LOG"
 case "$*" in
   *headRefName*) echo work ;;
-  *headRefOid*) echo "$STUB_HEAD" ;;
+  *headRefOid*) if [ -e "$SLEPT" ] && [ -n "${STUB_HEAD_LATER:-}" ]; then echo "$STUB_HEAD_LATER"; else echo "$STUB_HEAD"; fi ;;
   "repo view"*)
     [ -n "${STUB_REPO_JSON:-}" ] || exit 1
     while [ "$#" -gt 0 ] && [ "$1" != --jq ]; do shift; done
@@ -109,7 +115,11 @@ case "$*" in
   *) exit 1 ;;
 esac
 GHEOF
-chmod +x "$S/gh"
+# A stub sleep: it records that merge waited, and the waits take no time.
+# shellcheck disable=SC2016 # The stub expands SLEPT when it runs, not this printf.
+printf '#!/usr/bin/env bash\necho x >>"$SLEPT"\n' >"$S/sleep"
+chmod +x "$S/gh" "$S/sleep"
+export SLEPT="$S/slept"
 GH_LOG="$S/gh.log"
 O="$S/origin.git"
 called() { cat "$GH_LOG" 2>/dev/null | grep -c -- "$1"; }
@@ -137,7 +147,7 @@ fixture() {
 # log, and none of the caller's pr-cycle settings.
 with_stub() {
   local dir="$1"; shift
-  rm -f "$GH_LOG" "$S/gate-ran"
+  rm -f "$GH_LOG" "$S/gate-ran" "$SLEPT"
   (cd "$dir" && PATH="$S:$PATH" GH_LOG="$GH_LOG" GATE_RAN="$S/gate-ran" STUB_ORIGIN="$O" \
     STUB_HEAD="${HEAD_ON_GITHUB:-$(git -C "$R" rev-parse work)}" \
     env -u PR_BASE -u GH_REPO -u PR_CYCLE_UNREVIEWED -u PR_CYCLE_GATED "$@")
@@ -149,12 +159,24 @@ echo "review and gate before merge"
 fixture
 check "an unreviewed head is refused (1)" "$(merge)" "1"
 check "and neither gated nor merged" "$(was gate-ran)$(called 'pr merge')" "no0"
-(cd "$R" && "$CYCLE" reviewed work >/dev/null)
+(cd "$R" && "$CYCLE" reviewed work code-review >/dev/null)
 check "a failing gate stops the merge (4)" "$(merge FAIL_GATE=1)" "4"
 check "and nothing was merged" "$(called 'pr merge')" "0"
+# A push from somewhere else: origin's branch is not the reviewed commit, so
+# waiting cannot help.
+git -C "$R" push -qf origin main:work 2>/dev/null
 check "a head GitHub holds that the review did not is refused (1)" \
   "$(HEAD_ON_GITHUB="$(git -C "$R" rev-parse main)" merge)" "1"
 check "and nothing was merged" "$(called 'pr merge')" "0"
+check "and it did not wait" "$(was slept)" "no"
+git -C "$R" push -qf origin work 2>/dev/null
+STALE="$(git -C "$R" rev-parse main)"
+check "a GitHub that never catches up is refused (1)" "$(HEAD_ON_GITHUB="$STALE" merge)" "1"
+check "after waiting, with nothing merged" "$(was slept)$(called 'pr merge')" "yes0"
+check "a head GitHub catches up to after a push is merged (0)" \
+  "$(HEAD_ON_GITHUB="$STALE" merge STUB_HEAD_LATER="$(git -C "$R" rev-parse work)")" "0"
+fixture
+(cd "$R" && "$CYCLE" reviewed work code-review >/dev/null)
 check "a reviewed head is gated, then merged (0)" "$(merge)" "0"
 check "and the gate ran" "$(was gate-ran)" "yes"
 check "no gate worktree is left behind" "$(git -C "$R" worktree list | wc -l | tr -d ' ')" "1"

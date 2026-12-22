@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016  # sed and grep patterns hold a literal $, on purpose
-# PreToolUse hook (Bash): refuse two command shapes the zsh tool shell punishes,
-# each one a rule in CLAUDE.md, Environment, that prose failed to stop.
+# PreToolUse hook (Bash): refuse four command shapes the tool shell punishes. The
+# first three are rules in CLAUDE.md, Environment, that prose failed to stop.
 #
 #   1. A working directory that drifted. The tool shell keeps a `cd` that ends
 #      inside the session's working directories, so every later command runs
@@ -12,6 +12,13 @@
 #      subagent) is there on purpose and is exempt.
 #   2. A zsh glob qualifier such as `*(/)` or `*(D)`. The tool shell has
 #      nobareglobqual on, so the qualifier is a bad pattern, not a filter.
+#   3. `sed EXPR -i '' FILE`. BSD sed stops reading options at the expression, so
+#      `-i` is a file name: sed prints the edited text and leaves the file alone.
+#      `sed -e EXPR -i '' FILE` is fine, since -e takes the expression.
+#   4. `$var:word`, as in `git show $sha:content/x.md`. zsh reads `:c` as a history
+#      modifier, in double quotes too, and drops it: `<sha>ontent/x.md`. Only the
+#      letters zsh acts on count, and only with a letter after them, so a modifier
+#      used on purpose (`$f:t`, `$f:h/x`, `$f:t:r`) passes.
 #
 # Not refused: a command whose exit status is a probe's (a loop ending in a test, a
 # trailing `grep -c`). Replayed over a week of sessions, such a rule blocked 72
@@ -19,7 +26,7 @@
 # confusion it saved.
 #
 # Quoted strings and heredoc bodies are text, not shell, and are dropped before the
-# rules look. Exit 2 blocks the call and feeds stderr to the model. Fail-open:
+# rules look; rule 4 alone reads double-quoted text. Exit 2 blocks the call and feeds stderr to the model. Fail-open:
 # missing jq or an unparsable payload lets the call through.
 
 payload=$(cat)
@@ -48,6 +55,22 @@ fi
 # Rule 2. The shape has arithmetic reduced to `_`, so `2*(3+4)` never reaches it.
 if printf '%s' "$shape" | grep -qE '[*?]\([^()[:space:]|;&]*\)'; then
   block "\`*(…)\` is a zsh glob qualifier, and the tool shell has nobareglobqual on, so it is a bad pattern here, not a filter. Use find (\`find DIR -mindepth 1 -maxdepth 1 -type d\`) or a plain glob."
+fi
+
+# Rule 3. Strings become Q, so an expression counts as an argument. W is a word; an
+# option ending in e or f takes the word after it.
+marked=$(printf '%s\n' "$cmd" | awk -v mark=Q -f "$(dirname "$0")/lib/shape.awk" 2>/dev/null) || exit 0
+W='[^[:space:];&|()<>]'
+if printf '%s' "$marked" | grep -qE "(^|[;&|({]|(^|[[:space:]])(do|then|else|xargs|sudo)[[:space:]])[[:space:]]*(/usr/bin/)?sed([[:space:]]+(-$W*[ef][[:space:]]+$W+|-$W*[^[:space:];&|()<>ef]))*[[:space:]]+[^[:space:];&|()<>-]$W*([[:space:]]+$W+)*[[:space:]]+-[En]*i"; then
+  block "\`-i\` comes after sed's expression, so BSD sed takes it as a file name and leaves the file unchanged. Put it first: \`sed -i '' 's/a/b/' FILE\`."
+fi
+
+# Rule 4.
+expanded=$(printf '%s\n' "$cmd" | awk -v keepdq=1 -f "$(dirname "$0")/lib/shape.awk" 2>/dev/null) || exit 0
+hit=$(printf '%s' "$expanded" | grep -oE '\$([A-Za-z_][A-Za-z0-9_]*|[0-9]):[acehlqrstuAPQ][A-Za-z_]+' | head -1)
+if [ -n "$hit" ]; then
+  name=${hit%%:*}; name=${name#\$}
+  block "zsh reads the \`:\` in \`$hit\` as a modifier and drops the letter after it, in double quotes too. Brace the name: \`\${$name}:${hit#*:}\`."
 fi
 
 exit 0

@@ -9,6 +9,10 @@
 # character after it, # comments, (( … )) and $(( … )) arithmetic (left as `_`), and
 # heredoc bodies for <<WORD, <<-WORD, <<'WORD', <<"WORD" and <<\WORD. A <<< here-string
 # is kept. Newlines come out as `;`. BSD awk: no gawk extensions.
+#
+# Two options for rules that need more than the bare structure:
+#   -v mark=Q   leave Q where a string was, so a rule can count arguments
+#   -v keepdq=1 keep "…" strings, quotes and all, where zsh still expands variables
 
 { src = src $0 "\n" }
 
@@ -18,17 +22,21 @@ END {
     c = substr(src, i, 1); d = substr(src, i + 1, 1)
     if (c == "\\") { i += 2; continue }
     if (c == "'") {
-      j = index(substr(src, i + 1), "'"); i = (j ? i + j + 1 : n + 1); continue
+      j = index(substr(src, i + 1), "'"); i = (j ? i + j + 1 : n + 1); out = out mark; continue
     }
     if (c == "$" && d == "'") {
       i += 2
       while (i <= n && substr(src, i, 1) != "'") i += (substr(src, i, 1) == "\\" ? 2 : 1)
-      i++; continue
+      i++; out = out mark; continue
     }
     if (c == "\"") {
-      i++
-      while (i <= n && substr(src, i, 1) != "\"") i += (substr(src, i, 1) == "\\" ? 2 : 1)
-      i++; continue
+      i++; if (keepdq) out = out "\""
+      while (i <= n && substr(src, i, 1) != "\"") {
+        if (substr(src, i, 1) == "\\") { i += 2; continue }
+        if (keepdq) out = out substr(src, i, 1)
+        i++
+      }
+      i++; out = out (keepdq ? "\"" : mark); continue
     }
     if (c == "#" && (i == 1 || substr(src, i - 1, 1) ~ /[ \t;&|(\n]/)) {
       while (i <= n && substr(src, i, 1) != "\n") i++
