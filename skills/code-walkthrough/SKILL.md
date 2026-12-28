@@ -58,7 +58,7 @@ def load_config(path: str = "config.yaml") -> Config:
 
 Where actually running something illuminates the code better than quoting it — driving a state machine through its phases, printing a scoring truth table, showing what a parser does with a hostile input — run it while authoring and paste the result as a clearly labelled transcript. Say it is a transcript of a command you ran, not a live block; nothing re-runs it.
 
-Markdown in most repos is auto-formatted (`bun fmt`, or prettier where a repo still uses it), and the formatter may rewrite fenced blocks. Check every snippet against its source after the formatter has run, not before — each must still be a verbatim substring. Where the formatter has changed one, report it rather than hand-editing the snippet back.
+Markdown in most repos is auto-formatted (`bun fmt`, or prettier where a repo still uses it), and the formatter may rewrite fenced blocks. Check every snippet against its source after the formatter has run, not before — each must still be a verbatim substring. The check ignores whitespace, so only a change to the text itself matters. Where the formatter makes one, don't hand-edit the snippet back, since the next format run changes it again: quote different lines, or elide the part it rewrites.
 
 The check is the release gate's own: `~/.claude/skills/release-gate/scripts/check-snippets.sh <path-to-WALKTHROUGH.md>` lists each snippet not found and exits 0 when every labelled snippet matches. The walkthrough is done when it exits 0.
 
