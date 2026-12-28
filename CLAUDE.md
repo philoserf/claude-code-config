@@ -32,9 +32,9 @@ This file provides guidance to Claude Code (claude.ai/code) across all sessions 
 
 Hostnames name each device's job; the same lowercase name is the macOS hostname, the Tailscale node, and the MagicDNS name. Call each device by its name, in prose too—`almanac`, not "the Mini"; `sextant`, not "the laptop".
 
-- `sextant`: MacBook, the daily machine (was `Laptop`).
-- `almanac`: headless Mac mini, the always-on host work is dispatched to (was `Mini`).
-- `moleskine`: iPad. `telemetry`: iPhone. `lantern`: Apple TV, on the tailnet but not a server (was `apple-tv`).
+- `sextant`: MacBook, the daily machine.
+- `almanac`: headless Mac mini, the always-on host work is dispatched to.
+- `moleskine`: iPad. `telemetry`: iPhone. `lantern`: Apple TV, on the tailnet but not a server.
 
 Hostnames are load-bearing: the notes vault's `task update` runs only when `hostname` is `sextant`, and the global Brewfile's (`~/.config/homebrew/Brewfile`) host `case` checks for `almanac`. A rename must update both. Tailscale takes a new name only after it restarts.
 
@@ -52,9 +52,9 @@ The vault's tooling (skills, agents, settings, scripts, memory) is the private r
 - The tool shell has `nomatch` on and `nobareglobqual`: an unmatched glob aborts the whole command, and a `(N)` qualifier is literal. Quote patterns meant for a tool (`--include='*.go'`, `-name '*.py'`), and use `find` for sweeps that may match nothing.
 - zsh ties lowercase `path`, `cdpath`, `fpath`, `manpath` to their uppercase `PATH`-style env vars. Never use them as variable names — e.g. `while read -r f path` silently overwrites `$PATH`, after which every external command fails with "command not found". Use `p`, `fname`, etc. instead.
 - `for x in $var` in zsh iterates **once** — unquoted expansions do not word-split the way bash's do. Split explicitly: `${(f)var}` by line, `${=var}` by word, or `while IFS= read -r`. `$(cmd)` _does_ split, so the two forms differ.
-- Name the target repo on the command instead of `cd`-ing into it: `git -C <repo>`, `task -d <repo>`, absolute paths. A `cd` persists into the user's own `!` commands, and a `task` run from the wrong directory resolves a different Taskfile.
+- Name the target repo on the command instead of `cd`-ing into it: `git -C <repo>`, `task -d <repo>`, absolute paths. A `cd` that ends inside the session's working directories persists, into the user's own `!` commands too; one that ends elsewhere is undone before the next call. A `task` run from the wrong directory resolves a different Taskfile.
 - After a move or delete, check only the new path. `ls old new` exits 1 by construction, and a compound command ending in a probe (`ls`, `grep -c`, `test`) reports failure when nothing went wrong.
-- Formatters rewrite between your edits: a PostToolUse `bun fmt` hook reformats `.md`, `.mdx`, and `.markdown` on Edit/Write (async, so the reflow can land after your next call), and `task check`, `task ruff`, and `task shell` rewrite Python and shell on every run. If an exact-match anchor stops matching, re-read the file; the formatter moved the text.
+- Formatters rewrite between your edits: a PostToolUse `bun fmt` hook reformats `.md`, `.mdx`, and `.markdown` on Edit/Write (async, so the reflow can land after your next call), and in the notes vault `task check`, `task ruff`, and `task shell` rewrite Python and shell on every run (`~/.claude`'s `task check` only checks). If an exact-match anchor stops matching, re-read the file; the formatter moved the text.
 - Stage by name, or `git add -u` for tracked files; `git add -A` commits whatever else sits in the tree. A subagent's scratch files go under `/private/tmp` or the session scratchpad, never the repo, and its brief says so.
 - A heredoc whose body carries another heredoc ends at the inner terminator: give the outer one a unique word (`PYEOF`), or the rest of the body runs as shell.
 - A `bunx` and `uv` house: one-off JS tools run with `bunx`, Python with `uv run` (`uv run --script` for PEP 723) and `uvx`. A PreToolUse hook (`hooks/block-bare-runtimes.sh`) rejects bare `npx`, `python`, and `pip` in the tool shell; the same rule holds in plans, docs, and committed scripts, where the hook cannot see. Where a tool's docs say `npx`, write `bunx`; an inherited bare call is a thing to replace, not copy.
