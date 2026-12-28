@@ -14,6 +14,7 @@
       "Bash(gh api -X DELETE repos/philoserf/*/milestones/*)",
       "Bash(gh release create *)",
       "Bash(gh release edit *)",
+      "Bash(git -C * push origin refs/tags/*)",
       "Bash(git push origin refs/tags/*)",
       "Bash(git tag -a *)",
       "Bash(shasum *)",

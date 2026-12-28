@@ -42,7 +42,7 @@ no checkpoint: run it.
 ## The prep review
 
 release-ship Phase 5 reviews the prep before `push-prep`. Run it yourself:
-`/code-review <default-branch>...<prep_branch>` through the Skill tool. The skill starts in
+`/code-review high <default-branch>...<prep_branch>` through the Skill tool. The skill starts in
 your launch directory, so run its git commands as `git -C ~/source/philoserf/REPO`. Give each
 finding its disposition as the skill says: **fix** is the smallest fix, committed on the
 prep branch with the gate re-run; **close** records the reason in your report; **defer**
@@ -87,7 +87,7 @@ the merge, the gate on the merged commit, the tag, the push and the release.
   PR**: re-run a measurement rather than copy a figure from a PR body.
 - **Use the command forms the permission rules allow,** so auto mode does not stop you:
   `~/.claude/bin/pr-cycle merge <N>`, `~/.claude/skills/release-ship/scripts/release-tag.sh <version>`,
-  `git push origin refs/tags/<tag>`, `gh release create` / `edit`, and
+  `git -C ~/source/philoserf/REPO push origin refs/tags/<tag>`, `gh release create` / `edit`, and
   `gh api -X DELETE repos/philoserf/<repo>/milestones/<n>`. Run each as its own command,
   chained after nothing but that `cd`.
 - **Prereleases.** The plan prints `prerelease=1` for a version with a hyphen suffix. Pass
