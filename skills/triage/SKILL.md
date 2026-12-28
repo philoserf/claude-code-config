@@ -66,7 +66,8 @@ what would unblock it.
 
 Writes go to public issues, so make them only after the user has confirmed the disposition.
 Labels follow the tracker reference: exactly one category label, a `severity:` label
-mirroring any `**Severity:**` line, and only labels the repo already has.
+mirroring any `**Severity:**` line, and only labels in the shared vocabulary. Create one the repo
+lacks as the reference describes.
 
 - **Fix**: post an agent brief ([AGENT-BRIEF.md](AGENT-BRIEF.md)). If the work needs a human
   (judgment calls, credentials, external access, manual testing), assign the user and say

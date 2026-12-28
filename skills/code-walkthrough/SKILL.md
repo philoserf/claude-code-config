@@ -15,7 +15,7 @@ Read the source and produce a linear walkthrough that explains how the code work
 ## Workflow
 
 1. **Scope** — If a scope/focus argument is given, limit source reading and coverage to that area.
-2. **Write** — If `WALKTHROUGH.md` already exists, ask the user whether to overwrite it or extend it before writing anything. Then alternate commentary and snippets, starting from the entry points and following the call chain.
+2. **Write** — If `WALKTHROUGH.md` already exists, ask the user before replacing it wholesale, because hand-written prose is lost in the rewrite. Don't ask when the user's request, a release pass, or an unversioned site (the list in `~/source/philoserf/CLAUDE.md`) already calls for regenerating it, or when a release pass only extends it. Then alternate commentary and snippets, starting from the entry points and following the call chain.
 3. **File what you found** — see [Findings](#findings). Do not close the document with an index of findings: the walkthrough ends with its last section, and the findings live in the issues. Where the prose cites one, use its number — `WALKTHROUGH.md` is a standing document and cites only durable references. When reporting, point the user at the file and list the issues you filed by number.
 
 ## Findings

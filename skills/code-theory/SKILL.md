@@ -61,7 +61,7 @@ not the theory.**
 
 **`THEORY.md`** holds the theory itself, placed as
 [findings-protocol.md](../../references/findings-protocol.md#standing-documents) says. If the file already exists,
-ask the user whether to overwrite it or extend it before writing anything.
+ask the user before replacing it wholesale, because hand-written prose is lost in the rewrite. Don't ask when the user's request, a release pass, or an unversioned site (the list in `~/source/philoserf/CLAUDE.md`) already calls for regenerating it, or when a release pass only extends it.
 
 **GitHub issues** hold the discrete, actionable things the investigation turned up — follow
 [findings-protocol.md](../../references/findings-protocol.md), the canonical copy shared
