@@ -41,8 +41,9 @@ no checkpoint: run it.
 
 ## The prep review
 
-release-ship Phase 5 reviews the prep before `push-prep`. Run it yourself from the repo's
-checkout: `/code-review <default-branch>...<prep_branch>` through the Skill tool. Give each
+release-ship Phase 5 reviews the prep before `push-prep`. Run it yourself:
+`/code-review <default-branch>...<prep_branch>` through the Skill tool. The skill starts in
+your launch directory, so run its git commands as `git -C ~/source/philoserf/REPO`. Give each
 finding its disposition as the skill says: **fix** is the smallest fix, committed on the
 prep branch with the gate re-run; **close** records the reason in your report; **defer**
 files an issue saying what would bring it back. Then `~/.claude/bin/pr-cycle reviewed
@@ -75,6 +76,9 @@ the merge, the gate on the merged commit, the tag, the push and the release.
 
 - **Work in the main checkout.** It is clean and on the default branch, and you are the
   only agent in this repo. Delete your local release branch once the prep PR merges.
+- **Name the repo in every command.** You start in the launching session's directory, and a
+  `cd` does not carry over to your next Bash call. Start each command that acts on the repo
+  with `cd ~/source/philoserf/REPO &&`, or use `git -C ~/source/philoserf/REPO`.
 - **The repo's own rules win.** Some keep a file for the user to write by hand (dusk's
   CHANGELOG, for one). Write it only if your prompt grants that exception.
 - **CHANGELOG.** Draft it from `git log <last_tag>..HEAD` and the merged PRs, in the voice
@@ -84,8 +88,8 @@ the merge, the gate on the merged commit, the tag, the push and the release.
 - **Use the command forms the permission rules allow,** so auto mode does not stop you:
   `~/.claude/bin/pr-cycle merge <N>`, `~/.claude/skills/release-ship/scripts/release-tag.sh <version>`,
   `git push origin refs/tags/<tag>`, `gh release create` / `edit`, and
-  `gh api -X DELETE repos/philoserf/<repo>/milestones/<n>`. Run each as its own command, not
-  chained with `&&` after something else.
+  `gh api -X DELETE repos/philoserf/<repo>/milestones/<n>`. Run each as its own command,
+  chained after nothing but that `cd`.
 - **Prereleases.** The plan prints `prerelease=1` for a version with a hyphen suffix. Pass
   `--prerelease`, and check that the result matches how the repo's earlier releases are
   marked.
