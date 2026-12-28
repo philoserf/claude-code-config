@@ -285,11 +285,13 @@ Confirm with the user before pushing the tag (checkpoint `push-tag`).
 ## Phase 7: Push Tag
 
 ```bash
-git push origin refs/tags/<tag>
+~/.claude/skills/release-ship/scripts/push-tag.sh <repo> <tag>
 ```
 
-Spell it `refs/tags/<tag>`. That form can only push a tag, never a branch that happens to
-share its name, and it is the form the user's permission rules allow.
+`<repo>` is the repo's directory name under `~/source/philoserf`. The script pushes that one
+existing tag and refuses anything else, so the user's permission rules allow it. For a repo
+kept elsewhere it exits `1`: run `git push origin refs/tags/<tag>` instead, which can only push
+a tag, never a branch that shares its name, and which no permission rule pre-approves.
 
 In `release_mode=workflow` this is what starts the release: the push triggers `release.yml`, which builds the project and creates a GitHub release whose assets are whatever that workflow's `files:` block lists. Extract the actual list before producing the final output:
 
