@@ -1,5 +1,8 @@
 version: "3"
 
+# Checks run side by side; grouping keeps each one's output together.
+output: group
+
 # Markdown is handled by `bun fmt` (reading .prettierrc.json); JSON by biome
 # (`check` is format + lint in one pass). Both honor .gitignore, so scope follows
 # what git tracks.
@@ -26,16 +29,29 @@ tasks:
       - task: format:json
       - task: test
 
-  # The gate pr-cycle runs before a merge: the same checks as `default`, but
-  # read-only, so a gated head is judged as it is rather than reformatted.
+  # The gate pr-cycle runs before a merge. Read-only, so a gated head is judged as
+  # it is rather than reformatted. The checks are deps, so they run side by side:
+  # add a new one as a dep, and it must not write to the tree.
   check:
-    desc: The gate -- check formatting, lint, and test without writing
+    desc: The gate -- check formatting, lint, skill frontmatter, and test without writing
+    deps: [check:md, check:json, check:shell, check:skills, test]
+
+  check:md:
     cmds:
       - bun fmt --check --no-script "**/*.md"
+
+  check:json:
+    cmds:
       - bunx biome check .
-      # bin/ holds Python too (skill-frontmatter): shellcheck takes the shell scripts.
+
+  # bin/ holds Python too (skill-frontmatter): shellcheck takes the shell scripts.
+  check:shell:
+    cmds:
       - git ls-files -- '*.sh' 'bin/*' | while IFS= read -r f; do case "$(head -1 "$f")" in *python* | *uv\ run*) ;; *) printf '%s\0' "$f" ;; esac; done | xargs -0 shellcheck
-      - task: test
+
+  check:skills:
+    cmds:
+      - bin/skill-frontmatter skills .claude/skills
 
   format:md:
     desc: Format markdown with bun fmt
@@ -49,13 +65,23 @@ tasks:
 
   test:
     desc: Run the test suites
+    deps:
+      - for:
+          - skills/release-gate/tests/exit-codes.sh
+          - tests/pr-cycle.sh
+          - skills/release-ship/tests/release-tag.sh
+          - skills/release-ship/tests/checkpoints.sh
+          - tests/statusline.sh
+          - tests/memory-lint.sh
+          - tests/changelog.sh
+          - tests/hooks.sh
+          - tests/skill-sections.sh
+        task: suite
+        vars:
+          SUITE: "{{.ITEM}}"
+
+  suite:
+    internal: true
+    label: "{{.SUITE}}"
     cmds:
-      - skills/release-gate/tests/exit-codes.sh
-      - tests/pr-cycle.sh
-      - skills/release-ship/tests/release-tag.sh
-      - skills/release-ship/tests/checkpoints.sh
-      - tests/statusline.sh
-      - tests/memory-lint.sh
-      - tests/changelog.sh
-      - tests/hooks.sh
-      - tests/skill-sections.sh
+      - "{{.SUITE}}"

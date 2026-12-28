@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016  # sed and grep patterns hold a literal $, on purpose
-# PreToolUse hook (Bash): refuse four command shapes the tool shell punishes. The
-# first three are rules in CLAUDE.md, Environment, that prose failed to stop.
+# PreToolUse hook (Bash): refuse four command shapes the tool shell punishes. Prose
+# in CLAUDE.md failed to stop the first three, so the rules live here.
 #
 #   1. A working directory that drifted. The tool shell keeps a `cd` that ends
 #      inside the session's working directories, so every later command runs
