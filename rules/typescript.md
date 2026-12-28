@@ -4,7 +4,6 @@ paths:
   - "**/*.tsx"
   - "package.json"
   - "biome.json"
-  - "bunfig.toml"
   - "tsconfig.json"
 ---
 
