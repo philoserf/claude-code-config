@@ -1,18 +1,16 @@
 ---
-# THEORY.md and WALKTHROUGH.md only, and both spellings because it is not
-# documented whether these patterns match repo-relative or absolute paths.
+# THEORY.md and WALKTHROUGH.md only. Patterns are relative to the session's
+# primary working directory, and a bare file name matches at any depth below it.
 #
 # Deliberately not "README.md": every repo has one, so this rule would fire
 # everywhere — including the Obsidian repos where rules/obsidian-plugin.md
 # already owns the release process, and two rules instructing the same file is
-# the failure mode. Deliberately not "CHANGELOG.md" for the same reason: that
-# rule claims it. Both files are named in the body instead. These two are the
+# the failure mode. Deliberately not "CHANGELOG.md" for the same reason; no
+# rule's paths list it. Both files are named in the body instead. These two are the
 # marker that a repo keeps narrative documents at all.
 paths:
   - "THEORY.md"
-  - "**/THEORY.md"
   - "WALKTHROUGH.md"
-  - "**/WALKTHROUGH.md"
 ---
 
 These are narrative documents — prose describing the state of the code rather than the code itself. With `README.md`, `CLAUDE.md` and `CHANGELOG.md` they are one set, and the set is brought current **at release time, in one pass, once the code has settled**.
@@ -26,4 +24,4 @@ These are narrative documents — prose describing the state of the code rather 
 - Checking them belongs in the release pass, by hand or via check 8 — never in the per-PR gate (`task check`, or whatever `pr-cycle` runs), which would turn each code PR red until the docs catch up and force exactly the practice this rule exists to avoid.
 - Releasing is `release-gate` first, then `release-ship`. The gate reports; it does not prepare. Ship's Phases 3 and 4 are where this whole set comes current — `CHANGELOG.md` in Phase 3, the walkthrough and the rest in Phase 4 — whether the user runs `/release-ship` or a `repo-releaser` agent works through it for `/release-sweep`.
 - The unversioned sites (the list in `~/source/philoserf/CLAUDE.md`) never release, so there is no pass to wait for. There the documents are regenerated with `code-walkthrough` and `code-theory` when they are wrong enough to matter, and are not patched in between. A repo's own `CLAUDE.md` wins where it says more.
-- Every repo with one of `THEORY.md` and `WALKTHROUGH.md` has both. Ask whether to extend or overwrite before writing either.
+- Every repo with one of `THEORY.md` and `WALKTHROUGH.md` has both. Ask before replacing either one wholesale, because hand-written prose is lost in the rewrite, unless the user's request, a release pass, or the unversioned-sites rule above already calls for regenerating it. Extending one in a release pass needs no question.
