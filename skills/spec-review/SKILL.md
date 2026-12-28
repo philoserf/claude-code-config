@@ -1,6 +1,6 @@
 ---
 name: spec-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs the reviews in sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
 Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
@@ -70,13 +70,13 @@ Either way, aggregate the reports they return.
 
 - The full diff command and commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it), **and the removed-names output**.
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) any baseline smell you spot: name it and quote the hunk; and (c) every place the diff lowers the bar: a new `//nolint`, `biome-ignore`, `@ts-expect-error` or `# noqa`, a skipped or deleted test, assertions removed from a test that stayed, or a linter, compiler or coverage setting loosened. A lowered bar is a hard finding unless the commit message gives the reason; tooling cannot catch its own weakening. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) any baseline smell you spot: name it and quote the hunk; and (c) every place the diff lowers the bar: a new `//nolint`, `biome-ignore`, `@ts-expect-error` or `# noqa`, a skipped or deleted test, assertions removed from a test that stayed, or a linter, compiler or coverage setting loosened. A lowered bar is a hard finding unless the commit message gives the reason; tooling cannot catch its own weakening. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Report every finding, each in a few lines, with no preamble."
 
 **Spec sub-agent prompt** should include:
 
 - The diff command and commit list.
 - The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong; (d) for each requirement, the test that exercises it, or 'no test' (a requirement without one counts as partial). Quote the spec line for each finding. Under 400 words."
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong; (d) for each requirement, the test that exercises it, or 'no test' (a requirement without one counts as partial). Quote the spec line for each finding. Report every finding, each in a few lines, with no preamble."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 

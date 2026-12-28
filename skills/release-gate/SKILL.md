@@ -15,7 +15,7 @@ Systematic verification that a repository is ready to tag. Delegates all mechani
 
 ## Prerequisites
 
-`git`, `jq` and `gh` are always needed. The rest depend on the profile — `bun` for a Node or
+`git` and `jq` are always needed, and `gh` when origin is on GitHub. The rest depend on the profile — `bun` for a Node or
 Obsidian repo, `go` and `govulncheck` for a Go one, `task` where a Taskfile supplies the
 commands. A missing binary makes its check row fail —
 diagnose that as a setup gap, not a real gate failure.
@@ -169,7 +169,7 @@ Show the script's table to the user as-is. Then:
     prep branch and re-run. No CI status is consulted — the repo's own gate is the check.
     A SKIP means the profile found no gate: `task check` where it exists, else a `default`
     target whose desc calls it the gate. Set `GATE_CMD` in `.release-gate` for anything else.
-  - `Tag available` — only FAILs now when the version matches an _older_ tag, which is a
+  - `Tag available` — FAILs only when the version matches an _older_ tag, which is a
     real conflict: either bump to a new version, or `git tag -d <tag>` and
     `git push --delete origin <tag>` if the tag was created in error. If the version
     is the _latest_ tag the script reports INFO and exits 3 instead — see NOT STARTED above.

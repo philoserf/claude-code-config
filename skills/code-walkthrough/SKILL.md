@@ -47,14 +47,14 @@ Read the source, then quote the lines you want into a language-tagged fence. **L
 
 ```python
 def load_config(path: str = "config.yaml") -> Config:
+    ...
     for field in REQUIRED_FIELDS:
         if field not in raw:
             raise ConfigError(f"missing required field: {field}")
-    return Config(host=raw.get("host", DEFAULT_HOST), ...)
 ```
 ````
 
-**Name a file and a symbol, never a line range.** `src/config.py` — `load_config` still points at the function after an unrelated edit above it; `src/config.py:120-135` points wherever those lines drifted to, and nothing in this repo will tell you it drifted. An elided middle is fine — mark it `...` — but never paste lines you have not read, and never adjust a quote to read better than the source does.
+**Name a file and a symbol, never a line range.** `src/config.py` — `load_config` still points at the function after an unrelated edit above it; `src/config.py:120-135` points wherever those lines drifted to, and nothing in this repo will tell you it drifted. An elided middle is fine — mark it with a line holding only `...`, since the snippet check reads an inline `...` as quoted text — but never paste lines you have not read, and never adjust a quote to read better than the source does.
 
 Where actually running something illuminates the code better than quoting it — driving a state machine through its phases, printing a scoring truth table, showing what a parser does with a hostile input — run it while authoring and paste the result as a clearly labelled transcript. Say it is a transcript of a command you ran, not a live block; nothing re-runs it.
 
