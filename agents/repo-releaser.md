@@ -87,7 +87,7 @@ the merge, the gate on the merged commit, the tag, the push and the release.
   PR**: re-run a measurement rather than copy a figure from a PR body.
 - **Use the command forms the permission rules allow,** so auto mode does not stop you:
   `~/.claude/bin/pr-cycle merge <N>`, `~/.claude/skills/release-ship/scripts/release-tag.sh <version>`,
-  `git -C ~/source/philoserf/REPO push origin refs/tags/<tag>`, `gh release create` / `edit`, and
+  `~/.claude/skills/release-ship/scripts/push-tag.sh REPO <tag>`, `gh release create` / `edit`, and
   `gh api -X DELETE repos/philoserf/<repo>/milestones/<n>`. Run each as its own command,
   chained after nothing but that `cd`.
 - **Prereleases.** The plan prints `prerelease=1` for a version with a hyphen suffix. Pass
