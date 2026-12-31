@@ -68,8 +68,20 @@ blocks $HOOK $'cd /tmp\npython y.py'        'Blocked: bare python.'
 blocks $HOOK 'true && python3'              'Blocked: bare python3.'
 blocks $HOOK '(python3 -V)'                 'Blocked: bare python3.'
 blocks $HOOK 'bunx x || npx x'              'Blocked: bare npx.'
-blocks $HOOK 'gofmt -w cmd internal; go test ./...' 'Blocked: bare gofmt. Format Go with golangci-lint fmt'
-blocks $HOOK 'cd x && gofumpt -l .'           'Blocked: bare gofumpt.'
+# gofmt and gofumpt: only a write, and only where golangci-lint does the formatting.
+LINTED="$TMP/linted"; PLAIN="$TMP/plain"
+mkdir -p "$LINTED/cmd" "$PLAIN" && touch "$LINTED/.golangci.yml"
+blocks $HOOK 'gofmt -w cmd internal; go test ./...' 'Blocked: gofmt -w. Format this repo with golangci-lint fmt' "$LINTED"
+blocks $HOOK 'gofumpt -l -w .'                'Blocked: gofumpt -w.' "$LINTED"
+blocks $HOOK 'gofmt -w .'                     'Blocked: gofmt -w.' "$LINTED/cmd"
+blocks $HOOK "cd $LINTED && gofmt -w ."       'Blocked: gofmt -w.' "$PLAIN"
+passes $HOOK "cd $PLAIN && gofmt -w ."        "$LINTED"
+passes $HOOK 'gofmt -w .'                     "$PLAIN"
+passes $HOOK 'gofmt -s -d .'                  "$LINTED"
+passes $HOOK 'gofmt -l . && sort -w x'        "$LINTED"
+passes $HOOK 'echo "Format the tree (gofmt -w and goimports)"' "$LINTED"
+passes $HOOK 'grep -rnE "goimports|gofmt -w " .' "$LINTED"
+passes $HOOK $'cat > b.md <<EOF\ngofmt -w is refused\nEOF' "$LINTED"
 passes $HOOK 'golangci-lint fmt ./...'
 passes $HOOK 'grep -n gofmt Taskfile.yml'
 passes $HOOK 'uv run python x.py'

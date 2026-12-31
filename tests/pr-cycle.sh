@@ -97,6 +97,11 @@ check "and says so again" \
   "$(cd "$R" && "$CYCLE" ship work t "$B" false 2>/dev/null | grep -c 'then 1 commit only its author read')" "1"
 commit "$R" --allow-empty -m again
 check "two fixes are counted" "$(reviewed code-review "$READ" | grep -c 'then 2 commits only their author read$')" "1"
+# Merging the base in brings commits that were read on their own way there.
+git -C "$R" checkout -q main && commit "$R" --allow-empty -m base1 && commit "$R" --allow-empty -m base2
+git -C "$R" checkout -q work && git -C "$R" -c user.name=t -c user.email=t@t merge -q --no-ff -m merge main
+check "the base's commits are not counted, only the merge" \
+  "$(reviewed code-review "$READ" | grep -c 'then 3 commits only')" "1"
 git -C "$R" branch -q elsewhere main && git -C "$R" checkout -q elsewhere && commit "$R" --allow-empty -m other
 git -C "$R" checkout -q work
 check "a commit that isn't on the branch is refused" \

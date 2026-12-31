@@ -225,14 +225,17 @@ cmd_added() {
 # The review marker is the branch head's SHA in the branch's own local config, so
 # deleting the branch after the merge deletes it too.
 cmd_reviewed() {
-  local branch="${1:?branch required}" commit="${3:-}" sha read after
+  local branch="${1:?branch required}" commit="${3:-}" sha read after base
   local by="${2:?say who reviewed it: self, or the reviewer, such as code-review}"
   sha="$(git rev-parse --verify -q "refs/heads/$branch")" || die "no local branch $branch"
   if [ "$by" != self ]; then
     [ -n "$commit" ] || die "name the commit $by read, from before any fix: pr-cycle reviewed $branch $by <commit>"
     read="$(git rev-parse --verify -q "$commit^{commit}")" || die "no commit $commit"
     git merge-base --is-ancestor "$read" "$sha" || die "$commit is not on $branch; have the branch reviewed as it is now"
-    after="$(git rev-list --count "$read..$sha")"
+    # Not the base's own commits, which a merge of it brings into the branch.
+    base="$(default_branch)"
+    git rev-parse --verify -q "refs/remotes/origin/$base" >/dev/null && base="origin/$base"
+    after="$(git rev-list --count "$read..$sha" "^$base")" || die "cannot count what came after $commit"
     case "$after" in
       0) ;;
       1) by="$by at $(git rev-parse --short "$read"), then 1 commit only its author read" ;;
