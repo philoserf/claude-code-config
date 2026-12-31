@@ -98,7 +98,6 @@ fails_open $HOOK '{}'                               'no command'
 echo
 echo "guard-rules-loaded.sh"
 HOOK=guard-rules-loaded.sh
-UNREAD='Blocked: this writes '
 R0="$TMP/r0.jsonl"; printf '{"type":"mode"}\n' > "$R0"
 load() { # file rule...: records each rule as Claude Code does when it loads one
   local f=$1; shift
@@ -111,57 +110,53 @@ R4="$TMP/r4.jsonl"; load "$R4" how-we-build.md
 printf '{"message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"/u/.claude/rules/go.md"}}]}}\n' >> "$R4"
 # Text that only quotes a record, as a tool result would, is not one.
 R5="$TMP/r5.jsonl"; jq -nc --rawfile r "$R1" '{type: "user", content: $r}' > "$R5"
+CODE_REPO="$TMP/code"; git init -q "$CODE_REPO"
 
-rules() { # expect(blocks|passes) transcript tool value [agent]
-  local key=command; [ "$3" = Write ] && key=file_path
-  run "$HOOK" "$(jq -n --arg t "$2" --arg n "$3" --arg k "$key" --arg v "$4" --arg a "${5:-}" \
-    '{tool_name: $n, tool_input: {($k): $v}, transcript_path: $t} + (if $a == "" then {} else {agent_id: $a} end)')"
+rules() { # expect(blocks|passes) transcript tool files [agent]: files are separated by spaces
+  run "$HOOK" "$(jq -n --arg t "$2" --arg n "$3" --arg v "$4" --arg a "${5:-}" \
+    '{tool_name: $n, transcript_path: $t}
+     + (if $n == "Bash" then {tool_input: {command: "x"}, tool_response: {stdout: "", bashEditDiff: {changedFiles: ($v | split(" "))}}}
+        else {tool_input: {file_path: $v}} end)
+     + (if $a == "" then {} else {agent_id: $a} end)')"
+  local said='Blocked: this writes '; [ "$3" = Bash ] && said='That command changed '
+  local name="$3 ${4//$TMP\//} (${2##*/})"
   if [ "$1" = blocks ]; then
-    if [ "$CODE" = 2 ] && [ "${ERR#"$UNREAD"}" != "$ERR" ]; then ok "blocks unread: $3 $4"
-    else bad "blocks unread: $3 $4" "exit $CODE, stderr: $ERR"; fi
+    if [ "$CODE" = 2 ] && [ "${ERR#"$said"}" != "$ERR" ]; then ok "stops: $name"
+    else bad "stops: $name" "exit $CODE, stderr: $ERR"; fi
   else
-    if [ "$CODE" = 0 ]; then ok "passes: $3 $4 (${2##*/})"; else bad "passes: $3 $4 (${2##*/})" "exit $CODE: $ERR"; fi
+    if [ "$CODE" = 0 ]; then ok "passes: $name"; else bad "passes: $name" "exit $CODE: $ERR"; fi
   fi
 }
-rules blocks "$R0" Write /u/source/x/main.go
-rules blocks "$R0" Write /u/source/x/a.ts
-rules blocks "$R0" Write /u/source/x/a.py
-rules passes "$R1" Write /u/source/x/main.go
-rules blocks "$R1" Write /u/source/x/a.ts
-rules blocks "$R2" Write /u/source/x/main.go
-rules blocks "$R3" Write /u/source/x/main.go
-rules passes "$R4" Write /u/source/x/main.go
-rules blocks "$R5" Write /u/source/x/main.go
-rules passes "$R0" Write /u/source/x/README.md
-rules passes "$R0" Write /private/tmp/s/x.go
-rules passes "$R0" Write /u/source/x/main.go some-agent
-rules passes "$TMP/missing.jsonl" Write /u/source/x/main.go
-# Three of these four shapes wrote Go in the farport session.
-rules blocks "$R0" Bash $'cat > cmd/x/main.go <<\'E\'\npackage main\nE'
-rules blocks "$R0" Bash "sed -i '' 's/a/b/' internal/file/read.go"
-rules blocks "$R0" Bash $'cat > $S/a.js <<\'E\'\nawait Bun.write("internal/file/read.go", t)\nE\nbun $S/a.js'
-rules blocks "$R0" Bash $'uv run - <<\'E\'\nopen("tool.py", "w").write(t)\nE'
-rules blocks "$R0" Bash 'printf x | tee -a src/a.ts'
-rules blocks "$R0" Bash 'echo x >> "$HOME/source/x/a.go"'
-rules blocks "$R0" Bash 'cd ~/x && echo x>a.go; ls'
-rules passes "$R1" Bash "sed -i '' 's/a/b/' internal/file/read.go"
-rules passes "$R0" Bash "sed -n 1,20p internal/file/read.go"
-rules passes "$R0" Bash "sed -i '' 's/a/b/' README.md && cat main.go"
-rules passes "$R0" Bash 'go test ./... > out.txt; cat main.go'
-rules passes "$R0" Bash 'cat > $S/check.ts <<E'
-rules passes "$R0" Bash 'cat main.go > /tmp/copy.go'
-rules passes "$R0" Bash 'grep -n "x > y.go" notes.md'
-rules passes "$R0" Bash 'git commit -m "write main.go > other.go"'
-rules passes "$R0" Bash 'golangci-lint run ./... --fix'
-# From the replay of 80 sessions: scratch work reached by cd, and a name in prose.
-rules passes "$R0" Bash $'cd /private/tmp/s/scratchpad\ncat > dump.py <<\'E\'\nE'
-rules passes "$R0" Bash $'S=/private/tmp/s/scratchpad; cd "$S" && cat > dump.py <<\'E\'\nE'
-rules passes "$R0" Bash $'uv run - <<\'E\'\nopen("j.md","w").write("the `needs.py` skill")\nE'
-rules passes "$R0" Bash $'uv run - <<\'E\'\nfor p in d.glob("*.py"): open("a.md","w")\nE'
-rules blocks "$R0" Bash $'S=/private/tmp/s; cd ~/source/x; cat > dump.py <<\'E\'\nE'
-rules blocks "$R0" Bash $'cd /private/tmp/s; cat > /u/source/x/dump.py <<\'E\'\nE'
+for tool in Write Edit Bash; do
+  rules blocks "$R0" $tool "$CODE_REPO/main.go"
+  rules blocks "$R0" $tool "$CODE_REPO/new/dir/a.ts"
+  rules blocks "$R0" $tool "$CODE_REPO/a.py"
+  rules passes "$R1" $tool "$CODE_REPO/main.go"
+  rules blocks "$R1" $tool "$CODE_REPO/a.ts"
+  rules blocks "$R2" $tool "$CODE_REPO/main.go"
+  rules blocks "$R3" $tool "$CODE_REPO/main.go"
+  rules passes "$R4" $tool "$CODE_REPO/main.go"
+  rules blocks "$R5" $tool "$CODE_REPO/main.go"
+  rules passes "$R0" $tool "$CODE_REPO/README.md"
+  rules passes "$R0" $tool "$TMP/scratch.py"
+  rules passes "$R0" $tool "$CODE_REPO/main.go" some-agent
+  rules passes "$TMP/missing.jsonl" $tool "$CODE_REPO/main.go"
+done
+# Every changed file is looked at, and each file and rule is named once.
+rules blocks "$R0" Bash "$CODE_REPO/README.md $CODE_REPO/a.go $CODE_REPO/b.go"
+WANT="That command changed $CODE_REPO/a.go $CODE_REPO/b.go, and "
+if [ "${ERR#"$WANT"}" != "$ERR" ] && [ "$(grep -o 'rules/go\.md' <<< "$ERR" | wc -l)" -eq 1 ]; then ok "names each file and rule once"
+else bad "names each file and rule once" "$ERR"; fi
+# The way out works: reading exactly the files a refusal names clears it.
+rules blocks "$R0" Write "$CODE_REPO/a.go"
+R6="$TMP/r6.jsonl"
+for f in ${ERR##*:}; do printf '{"message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"%s"}}]}}\n' "$f" >> "$R6"; done
+rules passes "$R6" Write "$CODE_REPO/a.go"
+run $HOOK "$(jq -n --arg t "$R0" --arg f "$CODE_REPO/a.go" '{tool_name: "Bash", transcript_path: $t, tool_response: {bashEditDiff: {changedFiles: [$f], deletedFiles: [$f]}}}')"
+if [ "$CODE" = 0 ]; then ok "passes: Bash deleting a.go"; else bad "passes: Bash deleting a.go" "exit $CODE: $ERR"; fi
 fails_open $HOOK 'not json' 'unparsable payload'
-fails_open $HOOK '{"tool_name": "Write", "tool_input": {"file_path": "/u/a.go"}}' 'no transcript'
+fails_open $HOOK "{\"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"$CODE_REPO/a.go\"}}" 'no transcript'
+fails_open $HOOK "{\"tool_name\": \"Bash\", \"transcript_path\": \"$R0\", \"tool_response\": {\"stdout\": \"\"}}" 'no list of changed files'
 
 echo "guard-tool-shell.sh"
 HOOK=guard-tool-shell.sh

@@ -1,6 +1,7 @@
 {
   "syncClaudeAiSkills": false,
   "syncClaudeAiPlugins": false,
+  "bashEditDiffEnabled": true,
   "attribution": {
     "commit": "Co-Authored-By: Claude",
     "pr": "",
@@ -64,6 +65,15 @@
             "async": true
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash /Users/markayers/.claude/hooks/guard-rules-loaded.sh"
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -94,7 +104,7 @@
         ]
       },
       {
-        "matcher": "Bash|Write",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
