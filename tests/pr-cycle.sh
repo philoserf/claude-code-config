@@ -74,7 +74,7 @@ B="$(mktemp)"
 ship() { (cd "$R" && "$CYCLE" ship work t "$B" "$1" >/dev/null 2>&1); echo $?; }
 check "an unreviewed branch is refused (1)" "$(ship 'touch ran')" "1"
 check "and the gate never ran" "$([ -e "$R/ran" ] && echo ran || echo not)" "not"
-(cd "$R" && "$CYCLE" reviewed work code-review >/dev/null)
+(cd "$R" && "$CYCLE" reviewed work code-review work >/dev/null)
 check "a reviewed head passes to the gate (4)" "$(ship false)" "4"
 check "ship names the reviewer" \
   "$(cd "$R" && "$CYCLE" ship work t "$B" false 2>/dev/null | grep -c 'reviewed by code-review')" "1"
@@ -82,8 +82,32 @@ check "a review with no reviewer named is refused" \
   "$(cd "$R" && "$CYCLE" reviewed work >/dev/null 2>&1 && echo recorded || echo refused)" "refused"
 check "a self-review says so" \
   "$(cd "$R" && "$CYCLE" reviewed work self | grep -c 'Only its author')" "1"
+# A fix made after a review was read by its author alone, and the record says so.
+READ="$(git -C "$R" rev-parse work)"
+SHORT="$(git -C "$R" rev-parse --short work)"
+check "a reviewer without the commit it read is refused" \
+  "$(cd "$R" && "$CYCLE" reviewed work code-review 2>&1 | grep -c 'name the commit code-review read')" "1"
 commit "$R" --allow-empty -m more
 check "a commit after the review is refused (1)" "$(ship false)" "1"
+reviewed() { (cd "$R" && "$CYCLE" reviewed work "$@" 2>&1); }
+check "a fix after the review is told from what was reviewed" \
+  "$(reviewed code-review "$READ" | grep -c "by code-review at $SHORT, then 1 commit only its author read$")" "1"
+check "ship passes it to the gate (4)" "$(ship false)" "4"
+check "and says so again" \
+  "$(cd "$R" && "$CYCLE" ship work t "$B" false 2>/dev/null | grep -c 'then 1 commit only its author read')" "1"
+commit "$R" --allow-empty -m again
+check "two fixes are counted" "$(reviewed code-review "$READ" | grep -c 'then 2 commits only their author read$')" "1"
+# Merging the base in brings commits that were read on their own way there.
+git -C "$R" checkout -q main && commit "$R" --allow-empty -m base1 && commit "$R" --allow-empty -m base2
+git -C "$R" checkout -q work && git -C "$R" -c user.name=t -c user.email=t@t merge -q --no-ff -m merge main
+check "the base's commits are not counted, only the merge" \
+  "$(reviewed code-review "$READ" | grep -c 'then 3 commits only')" "1"
+git -C "$R" branch -q elsewhere main && git -C "$R" checkout -q elsewhere && commit "$R" --allow-empty -m other
+git -C "$R" checkout -q work
+check "a commit that isn't on the branch is refused" \
+  "$(reviewed code-review elsewhere | grep -c 'is not on work')" "1"
+check "nor is one that doesn't exist" "$(reviewed code-review nowhere | grep -c 'no commit nowhere')" "1"
+commit "$R" --allow-empty -m last
 check "PR_CYCLE_UNREVIEWED passes to the gate (4)" \
   "$(cd "$R" && PR_CYCLE_UNREVIEWED="test" "$CYCLE" ship work t "$B" false >/dev/null 2>&1; echo $?)" "4"
 rm -rf "$R" "$B"
@@ -159,7 +183,7 @@ echo "review and gate before merge"
 fixture
 check "an unreviewed head is refused (1)" "$(merge)" "1"
 check "and neither gated nor merged" "$(was gate-ran)$(called 'pr merge')" "no0"
-(cd "$R" && "$CYCLE" reviewed work code-review >/dev/null)
+(cd "$R" && "$CYCLE" reviewed work code-review work >/dev/null)
 check "a failing gate stops the merge (4)" "$(merge FAIL_GATE=1)" "4"
 check "and nothing was merged" "$(called 'pr merge')" "0"
 # A push from somewhere else: origin's branch is not the reviewed commit, so
@@ -176,7 +200,7 @@ check "after waiting, with nothing merged" "$(was slept)$(called 'pr merge')" "y
 check "a head GitHub catches up to after a push is merged (0)" \
   "$(HEAD_ON_GITHUB="$STALE" merge STUB_HEAD_LATER="$(git -C "$R" rev-parse work)")" "0"
 fixture
-(cd "$R" && "$CYCLE" reviewed work code-review >/dev/null)
+(cd "$R" && "$CYCLE" reviewed work code-review work >/dev/null)
 check "a reviewed head is gated, then merged (0)" "$(merge)" "0"
 check "and the gate ran" "$(was gate-ran)" "yes"
 check "no gate worktree is left behind" "$(git -C "$R" worktree list | wc -l | tr -d ' ')" "1"
